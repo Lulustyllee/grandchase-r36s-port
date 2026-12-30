@@ -1,0 +1,19 @@
+# Nada do jogo entra aqui.
+game_data/
+extracted/
+converted/
+ports/
+save_pc/
+build/
+*.kom
+*.p3m
+*.frm
+*.dds
+*.tex
+*.stg
+*.exe
+*.dll
+*.zip
+*.ppm
+*.log
+__pycache__/

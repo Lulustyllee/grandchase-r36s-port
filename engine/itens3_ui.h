@@ -1,0 +1,8 @@
+// itens3_ui.h [itens]: incluido DENTRO de namespace nui, antes de ui_kit.h
+static void setTip(int id, std::vector<TipLine>& L) {   // acrescenta o bonus de conjunto na caixa do item
+    static const Col K[5] = {GOLD, GREEN, SOFT, GREEN, DIM}; auto tx = [](const std::vector<gcsys::Effect>& e) { std::string o; for (auto& x : e) { std::string t = effText({x}, true); if (x.attr.find("OBTAIN_RATE") != std::string::npos || x.attr.find("RECOVERY_RATE") != std::string::npos || x.attr.find("ATTACK_RATE") != std::string::npos || x.attr.find("PERCENT") != std::string::npos) t += "%"; size_t p = t.find(" (%)"); if (p != std::string::npos) t.erase(p, 4); o += (o.empty() ? "" : ", ") + t; } return o; };
+    for (auto& s : itn::setLines(id, tx)) L.push_back({s.s, K[s.k], s.k ? 11.f : 12.f}); }
+static void itemNote(int id, std::vector<TipLine>& L) {   // Clube GC, prazo e reviver
+    auto c = itn::clubItems.find(id); if (c != itn::clubItems.end()) { for (const char* s : {"Ataque, Defesa e HP +10%", "EXP e GP +10%", "Chance de itens nas fases +30%", "1 vida extra por fase"}) L.push_back({s, GREEN, 12}); L.push_back({"Vale " + std::to_string(c->second.first) + (c->second.first == 1 ? " dia" : " dias") + " a partir da compra; soma com o que restar", SOFT, 11}); if (itn::club()) L.push_back({"Ativo: " + itn::left(itn::clubEnd), GOLD, 12}); }
+    auto u = itn::until.find(id); if (u != itn::until.end()) L.push_back({"Restam " + itn::left(u->second), GOLD, 12}); if (itn::reviveN.count(id)) L.push_back({"Revive no lugar 1 vez por fase", GREEN, 12}); }
+static void clubBadge(float x, float y, float s) { if (!itn::club()) return; imgFit(art("clube_gc"), x, y, s, s); text("Clube GC: " + itn::left(itn::clubEnd), x + s + 3, y + s / 2 - 5, 10, GOLD); }
