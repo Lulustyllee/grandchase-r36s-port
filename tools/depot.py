@@ -62,7 +62,11 @@ def path(name):
     os.makedirs(GEN, exist_ok=True)
     tmp = dst + ".%d.tmp" % os.getpid()
     with open(tmp, "wb") as fh: fh.write(data)
-    os.replace(tmp, dst)
+    if os.path.exists(dst) and os.path.getsize(dst) == 0: os.remove(dst)
+    try: os.rename(tmp, dst)   # rename, nao replace: no Windows, trocar um arquivo que outro processo esta lendo da erro
+    except OSError:
+        os.remove(tmp)         # outro processo gravou antes: vale o dele
+        if not os.path.exists(dst): raise
     return dst
 
 

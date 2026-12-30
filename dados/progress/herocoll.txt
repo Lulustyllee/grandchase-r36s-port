@@ -1,0 +1,109 @@
+# herocoll: tooltips da Colecao de Heróis (video). stats: atk def hp satk sdef crit critdmg critres exp
+# totais exibidos: atk930 def160 hp460 satk470 sdef300 crit15 critdmg40 critres-10
+# 'Dano Critico Recebido' = critres; 'Ataques pelas costas +3.75%' ignorado (nao e stat)
+hero 0 0 atk=20 hp=20   # Espadachim ; fonte=video
+hero 0 1 atk=30 hp=30   # Cavaleira ; fonte=video
+hero 0 2 atk=40 hp=40   # Gladiadora ; fonte=video
+hero 0 3 atk=50 hp=50   # Justiceira ; fonte=video
+hero 1 0 atk=20 crit=1   # Arqueira ; fonte=video
+hero 1 1 atk=30 crit=1   # Cacadora ; fonte=video
+hero 1 2 atk=40 crit=1   # Guardia ; fonte=video
+hero 1 3 atk=50 crit=1   # Nova ; fonte=video
+hero 2 0 atk=20 satk=20   # Maga ; fonte=video
+hero 2 1 atk=30 satk=30   # Alquimista ; fonte=video
+hero 2 2 atk=40 satk=40   # ? ; [INF]
+hero 2 3 atk=50 satk=50   # Arquimaga ; fonte=video
+hero 3 0 crit=1 critdmg=2.5   # ? ; [INF]
+hero 3 1 crit=1 critdmg=2.5   # Mercenario ; fonte=video
+hero 3 2 crit=1 critdmg=2.5   # Vingador ; fonte=video
+hero 3 3 crit=1 critdmg=2.5   # Retalhador ; fonte=video
+hero 4 0 hp=20   # Druida ; fonte=video
+hero 4 1 hp=30   # ? ; [INF]
+hero 4 2 hp=40   # Xama ; fonte=video
+hero 4 3 hp=50   # ? ; [INF]
+hero 5 0 satk=20 sdef=30   # ? ; [INF]
+hero 5 1 satk=30 sdef=40   # Draconiano ; fonte=video
+hero 5 2 satk=40 sdef=50   # Defensor ; fonte=video
+hero 5 3 satk=50 sdef=60   # Inquisidor ; fonte=video
+hero 6 0 hp=20   # Dancarina ; fonte=video
+hero 6 1 hp=30   # ? ; [INF]
+hero 6 2 hp=40   # Diva ; fonte=video
+hero 6 3 hp=50   # Superstar ; fonte=video
+hero 7 0 crit=1 def=30   # Lutador ; fonte=video
+hero 7 1 crit=1 def=40   # Mestre ; fonte=video
+hero 7 2 crit=1 def=50   # Monge ; fonte=video
+hero 7 3 crit=1 def=60   # Iluminado ; fonte=video
+hero 8 0 atk=20 critdmg=2.5   # Gladiador ; fonte=video
+hero 8 1 atk=30 critdmg=2.5   # ? ; [INF]
+hero 8 2 atk=40 critdmg=2.5   # General ; fonte=video
+hero 8 3 atk=50 critdmg=2.5   # ? ; [INF]
+hero 9 0 satk=20 sdef=30   # Tecnomaga ; fonte=video
+hero 9 1 satk=30 sdef=40   # ? ; [INF]
+hero 9 2 satk=40 sdef=50   # Polaris ; fonte=video
+hero 9 3 satk=50 sdef=60   # La Geas ; fonte=video
+hero 10 0 atk=20 critdmg=2.5   # Profano ; fonte=video
+hero 10 1 atk=30 critdmg=2.5   # ? ; [INF]
+hero 10 2 atk=40 critdmg=2.5   # Leviata ; fonte=video
+hero 10 3 atk=50 critdmg=2.5   # ? ; [INF]
+hero 11 0 atk=20 def=30   # Andarilho ; fonte=video
+hero 11 1 atk=30 def=40   # ? ; [INF]
+hero 11 2 atk=40 def=50   # ? ; [INF]
+hero 11 3 atk=50 def=60   # Insurgente ; fonte=video
+hero 12 0 satk=20 critdmg=2.5   # Invocadora ; fonte=video
+hero 12 1 satk=30 critdmg=2.5   # Encantrix ; fonte=video
+hero 12 2 satk=40 critdmg=2.5   # ? ; [INF]
+hero 12 3 satk=50 critdmg=2.5   # Imperatriz das Trevas ; fonte=video
+hero 13 0 crit=1 critres=-5   # ? ; [INF]
+hero 13 1 crit=1 critres=-5   # Rastreador ; fonte=video
+hero 13 2 crit=1 critres=-5   # ? ; [INF]
+hero 13 3 crit=1 critres=-5   # Especialista ; fonte=video
+hero 14 0 satk=20 hp=20   # Sacerdotisa ; fonte=video
+hero 14 1 satk=30 hp=30   # ? ; [INF]
+hero 14 2 satk=40 hp=40   # ? ; [INF]
+hero 14 3 satk=50 hp=50   # Escolhida ; fonte=video
+hero 15 0 atk=20 critres=-5   # ? ; [INF]
+hero 15 1 atk=30 critres=-5   # Ryujin ; fonte=video
+hero 16 0 hp=20 def=30   # Paladina ; fonte=video
+hero 16 1 hp=30 def=40   # Templaria ; fonte=video
+hero 17 0 atk=20 crit=1   # Capita ; fonte=video
+hero 17 1 atk=30 crit=1   # Major ; fonte=video
+hero 18 0 satk=20 critdmg=2.5   # Destruidor ; fonte=video
+hero 19 0 atk=20 critdmg=2.5   # ? ; [INF]
+hero 19 1 atk=30 critdmg=2.5   # Caminhante do Limiar ; fonte=video
+level85 1 hp=100
+level85 3 critdmg=10
+level85 5 crit=5
+level85 10 exp=2.5
+# marcos exibidos como 'Efeito de Nv.85 (12 Personagem(ns))'
+# goal = soma dos niveis maximos (ex. 4 chars x85=340); ids 0-19, '?'=nao identificado; chars novos omitidos; ids por retrato (aprox.)
+group por_que_esta_me_olhando_assim chars=5,8,17 goal=340 gp=300000 vp=300 items=ampulheta_x10;pergaminho_x3   # Por que está me olhando assim? (+1 novo)
+group alianca_demoniaca chars=10,12 goal=60 gp=15000 vp=100 items=ampulheta_x5;ingresso_Champion_x3   # Aliança Demoníaca
+group ultimos_cavaleiros_de_prata chars=7,15,6 goal=90 gp=30000 vp=150 items=ampulheta_x5;esfera_azul_x4   # Os Últimos Cavaleiros de Prata
+group os_despertados chars=5,8,10,11 goal=425 gp=300000 vp=300 items=ampulheta_x10;pergaminho_x3   # Os Despertados (+1 novo)
+group guarda_do_lar chars=4 goal=60 gp=20000 vp=100 items=ampulheta_x5;anel_x10   # Guarda do Lar (+Ai novo)
+group irmaos_esquisitos chars=3,13 goal=60 gp=15000 vp=100 items=ampulheta_x5;cartao_x2   # Irmãos Esquisitos
+group vivaz chars=6 goal=90 gp=50000 vp=300 items=ampulheta_x10;bolsa_verde_x1   # Vivaz (+Ai novo)
+group armas_grandes_causam_dano_maior_ainda chars=0,4,11,16 goal=130 gp=50000 vp=300 items=ampulheta_x10;chave_x1   # Armas grandes causam dano maior ainda
+group mao_oculta chars=5 goal=120 gp=50000 vp=300 items=ampulheta_x10;pergaminho_x3   # Mão Oculta (+Ai novo)
+group na_torre_da_extincao chars=17,18 goal=170 gp=300000 vp=300 items=ampulheta_x10;pergaminho_x3   # Na Torre da Extinção
+group calma_manha chars=19,3,7,14,15 goal=425 gp=300000 vp=300 items=ampulheta_x10;pergaminho_x3   # Calma Manhã
+group aqueles_com_poder_divino chars=5,14 goal=120 gp=50000 vp=300 items=ampulheta_x10;pergaminho_x3   # Aqueles com poder divino
+group contemple_a_minha_verdadeira_forma chars=4,14 goal=120 gp=50000 vp=300 items=ampulheta_x10;cartao_SP_x1   # Contemple a minha verdadeira forma. Transformar!
+group destino_da_criacao_e_destruicao chars=10,12,18,14 goal=120 gp=50000 vp=200 items=ampulheta_x10;item_x3   # Destino da Criação e Destruição
+group o_primeiro_encontro_previsto chars=8,5,14,16 goal=425 gp=300000 vp=300 items=ampulheta_x10;pergaminho_x3   # O Primeiro Encontro Previsto (+Ai novo)
+group sem_preocupacoes chars=2,16 goal=340 gp=300000 vp=300 items=ampulheta_x10;pergaminho_x3   # Sem Preocupações (+2 novos)
+group poder_da_ruina chars=10,11,12,18 goal=425 gp=300000 vp=300 items=ampulheta_x10;pergaminho_x3   # Poder da Ruína (+1 incerto)
+group pancadaria chars=7,15 goal=255 gp=300000 vp=300 items=ampulheta_x10;pergaminho_x3   # Pancadaria (+Kallia novo)
+group melhor_amigo chars=? goal=170 gp=300000 vp=300 items=ampulheta_x10;pergaminho_x3   # Melhor Amigo (ids incertos)
+group sangue_dos_imortais chars=19,8 goal=170 gp=300000 vp=300 items=ampulheta_x10;pergaminho_x3   # Sangue dos Imortais (concluido)
+group motivacao_para_a_aventura chars=17,0 goal=120 gp=50000 vp=300 items=ampulheta_x10;bolsa_verde_x1   # Motivação para a Aventura
+group marionete_e_mestra chars=17,5,3 goal=135 gp=15000 vp=100 items=ampulheta_x5;anel_x3   # Marionete e Mestra
+group novos_herois_sao_sempre_bem_vindos chars=1,0,2,3,4 goal=150 gp=20000 vp=100 items=ampulheta_x5;pergaminho_x1   # Novos Heróis sao sempre bem-vindos!
+group marionete_de_cazeaje chars=5,3 goal=60 gp=15000 vp=100 items=ampulheta_x5;Dungeon_Festival_x3   # Marionete de Cazeaje
+group tolice_e_hereditaria chars=0,8 goal=120 gp=50000 vp=300 items=ampulheta_x10;bolsa_verde_x1   # Tolice é hereditária
+group sucessor_dos_highlanders chars=8,19 goal=60 gp=15000 vp=100 items=ampulheta_x5;anel_x10   # Sucessor dos Highlanders
+group guardiao_da_natureza chars=1,4 goal=60 gp=15000 vp=100 items=ampulheta_x5;esfera_x3   # Guardião da Natureza (itens parciais)
+group guerreiro_de_serdin_e_canaban chars=0,5,2,9 goal=120 gp=30000 vp=200 items=ampulheta_x10;pergaminho_UP_x3   # Guerreiro de Serdin e Canaban
+group os_soldados chars=5,9 goal=60 gp=15000 vp=100 items=ampulheta_x5;ticket_x3   # Os Soldados
+group idol_e_seu_fa_clube chars=7,6 goal=60 gp=15000 vp=100 items=ampulheta_x5;esfera_x50   # Idol e seu Fã-clube
+group as_3_iniciais chars=0,1,2 goal=90 gp=25000 vp=150 items=ampulheta_x5;pergaminho_x3   # As 3 Iniciais

@@ -48,10 +48,7 @@ def musics(stg,n):
             if hd.get(a[0],9)==0: out[0]=MUS[f.lower()]
             else: out.setdefault(wv,MUS[f.lower()])
     return out
-def conv(a,b):   # o mixer toca a 44,1 kHz: reamostra as poucas faixas fora disso
-    r=subprocess.run(['ffprobe','-v','error','-select_streams','a','-show_entries','stream=sample_rate','-of','csv=p=0',a],capture_output=True,text=True).stdout.strip().strip(',')
-    if r in ('44100',''): shutil.copyfile(a,b)
-    else: print('reamostra',a,r); subprocess.run(['ffmpeg','-v','error','-y','-i',a,'-vn','-ar','44100','-b:a','160k',b],check=True)
+conv=shutil.copyfile   # faixa fora de 44,1 kHz: o motor interpola (engine/audio.h)
 dirs=sorted(d for d in glob.glob('converted/stages/*/stage.txt') if '_mon' not in d); n=0; none=[]; last={}; rows=[]
 for p in dirs:
     nm=os.path.basename(os.path.dirname(p)); pre=nm.rsplit('_',1)[0]; s=open(p,encoding='utf-8').read(); h=re.search(r'\(([^()]*\.stg) stage (\d+)\)',s.split('\n',1)[0])

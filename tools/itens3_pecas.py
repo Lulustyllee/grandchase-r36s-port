@@ -4,7 +4,7 @@ Entra quem esta em sets.txt junto de peca ja existente e tem icone nos arquivos.
 Rodar ANTES de itens3_export.py e itens3_modelos.py."""
 import os,sys
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[os.path.join(HERE,'py'),os.path.join(HERE,'..','..','tools')]
-if os.path.exists(os.path.join(HERE,'game/itens3/items.txt')): os.remove(os.path.join(HERE,'game/itens3/items.txt'))
+if os.path.exists(os.path.join(HERE,'../build/game/itens3/items.txt')): os.remove(os.path.join(HERE,'../build/game/itens3/items.txt'))
 from m1 import *
 import icon_resolve as IR, icons_fix as IF, _br
 from PIL import Image

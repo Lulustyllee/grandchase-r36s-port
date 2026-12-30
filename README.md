@@ -4,12 +4,11 @@ Motor próprio, escrito do zero, que roda as fases do GrandChase Classic **offli
 usando os arquivos da sua cópia do jogo na Steam.
 
 > **Projeto experimental, desenvolvido com auxílio de IA** ([Claude](https://claude.com/claude-code), da Anthropic). **O jogo
-> não vem junto:** arte, fases, sons e textos são lidos da sua cópia e não são distribuídos aqui. Não há versão pronta para
-> baixar.
+> não vem junto:** arte, fases, sons e textos são tirados da sua cópia da Steam, por um programa que prepara tudo no seu PC.
 
 *English: a from-scratch, offline, single-player engine that runs GrandChase Classic dungeons on the R36S handheld and on
 Windows, made with the help of AI. It reads the art, stages, sounds and scripts from your own Steam copy; no game data is
-included. The docs are in Portuguese.*
+included: a Windows app converts your own files. The docs are in Portuguese.*
 
 ![Combate com a Elesis](docs/img/combate_elesis.jpg)
 
@@ -28,7 +27,8 @@ Todas as imagens foram tiradas do port rodando no PC, na resolução do R36S (64
 - **Sistemas do jogo:** árvore de talentos, inventário, loja, forja, missões, mascotes, montarias, cartas, runas e coleção.
 - **Menu do port no Fn:** medidores de FPS e temperatura, imagem, volume, botões e fechar o jogo.
 - **Botões e teclas configuráveis**, inclusive com dois botões juntos.
-- **Textos em português**, os da própria versão brasileira do jogo.
+- **Textos em português**, os da própria versão brasileira do jogo. Algumas imagens continuam em coreano, como o logotipo e o
+  nome da fase no resultado.
 
 | Menu do Fn | Contador de FPS |
 |---|---|
@@ -46,8 +46,7 @@ Todas as imagens foram tiradas do port rodando no PC, na resolução do R36S (64
 No R36S, só o desempenho do motor foi medido, em uma cena de teste: 77 fps com até 30 inimigos e média de 71,5 com 40.
 Fases de verdade têm cenário, efeitos e interface, então espere menos que isso.
 
-**Falta:** o continente Harrier, alguns modos e efeitos, e uma conversão que rode com um comando só. **Fora do escopo:**
-partidas online, tutorial e replay. Alguns valores de dano, chance e movimento são **estimativas**, porque o número original
+**Falta:** o continente Harrier e alguns modos e efeitos. **Fora do escopo:** partidas online, tutorial e replay. Alguns valores de dano, chance e movimento são **estimativas**, porque o número original
 não está nos arquivos do jogo; estão marcados com `[EST]` no código e nas anotações.
 
 ### Onde foi desenvolvido e testado
@@ -64,15 +63,70 @@ O desenvolvimento e quase todos os testes foram no Windows. O teste em portátil
 | Kernel | `5.10.252-arkos4clone` |
 | Driver de vídeo | Mali-G31 `g29p1`, OpenGL ES 3.2 |
 
-O atalho deste port **não muda as velocidades** do aparelho: valem as do sistema.
-
-> **Se estiver lento:** o menu do ArkOS4Clone pode prender o chip gráfico em 200 MHz ao abrir um port. Confira
-> `/sys/class/devfreq/ff400000.gpu/max_freq`; o normal no RK3326 é 520000000.
+O atalho só muda uma coisa: devolve o chip gráfico do RK3326 ao limite máximo (520 MHz). O menu do ArkOS4Clone pode deixá-lo
+preso em 200 MHz ao abrir um port, e tudo fica lento.
 
 ## Como instalar
 
-Ainda **não é um projeto para só baixar e jogar**. É preciso ter o GrandChase Classic na Steam, converter os arquivos e
-compilar o motor: veja **[docs/COMPILAR.md](docs/COMPILAR.md)**.
+O **Preparador** faz tudo no Windows: confere a sua cópia do jogo, converte os arquivos e entrega o `GrandChase.sh` e a pasta
+`gcgame` prontos para o cartão. Não precisa instalar mais nada nem usar linha de comando.
+
+**Você precisa de:** Windows 10 ou 11 de 64 bits, uma conta na Steam, 6 GB para o download, mais 14 GB livres durante o
+preparo e um cartão com 7 GB livres.
+
+### 1. Baixe a versão certa pela Steam
+
+O port usa a versão de **19/07/2022**. O botão Instalar da Steam baixa a atual, que não serve.
+
+1. Adicione o [GrandChase](https://store.steampowered.com/app/985810/) à sua biblioteca. É gratuito, e não precisa instalar.
+2. Aperte **Windows + R**, digite `steam://open/console` e confirme. A Steam abre a aba **Console**.
+3. Cole este comando e aperte Enter:
+
+   ```
+   download_depot 985810 985811 8222192023058938550
+   ```
+
+4. Espere a mensagem **Depot download complete**. A Steam não mostra o progresso.
+
+Os arquivos costumam ficar em `C:\Program Files (x86)\Steam\steamapps\content\app_985810\depot_985811`.
+
+### 2. Rode o Preparador
+
+1. Baixe o **Preparador-Grand-Chase-R36S.exe** em [Releases](https://github.com/Lulustyllee/grandchase-r36s-port/releases/latest)
+   e abra. Se o Windows mostrar um aviso azul, clique em **Mais informações > Executar assim mesmo**: o programa não tem
+   assinatura digital.
+2. Escolha a pasta `depot_985811`. Ele confere se é a versão certa e se o download terminou.
+3. Escolha uma pasta de destino no PC e clique em **Preparar o jogo**. No PC de teste levou 1 hora com 2 núcleos; o
+   normal é ele usar metade dos núcleos do seu. Dá para parar no meio: com a mesma pasta de destino, ele continua.
+
+![Tela do Preparador](docs/img/preparador.png)
+
+### 3. Copie para o cartão
+
+1. Copie `GrandChase.sh` e a pasta `gcgame` para `roms/ports`. No muOS, o `.sh` vai em `ROMS/Ports` e a pasta em `ports`.
+   São quase 40 mil arquivos pequenos, então a cópia demora.
+2. Ejete o cartão pelo Windows antes de tirar.
+3. No console, atualize a lista de jogos ou reinicie, e abra em **Ports**. O aparelho precisa ter o PortMaster.
+
+Para atualizar o port, copie por cima sem apagar a pasta `gcgame`: o seu progresso fica em `gcgame/save.txt`.
+
+> **Não compartilhe o resultado.** A pasta `gcgame` tem arquivos do jogo, que são da KOG.
+
+### O que muda em relação às fotos
+
+Algumas imagens de menu foram recortadas de uma gravação do jogo atual e não existem na versão de 2022. No lugar delas, o
+Preparador usa botões com texto e retratos simples:
+
+![Menu, loja, talentos e fase no jogo gerado pelo Preparador](docs/img/menus_preparador.jpg)
+
+As fases e os combates não mudam.
+
+Prefere fazer à mão, ou quer jogar no Windows? Veja **[docs/COMPILAR.md](docs/COMPILAR.md)**.
+
+### Se não abrir no console
+
+Copie `log.txt` e `log_anterior.txt`, da pasta `gcgame`, e abra uma
+[issue](https://github.com/Lulustyllee/grandchase-r36s-port/issues) dizendo qual é o aparelho e o sistema.
 
 ## Controles
 
@@ -88,7 +142,7 @@ compilar o motor: veja **[docs/COMPILAR.md](docs/COMPILAR.md)**.
 | **Analógico direito** | Roda de itens na fase; cursor nos menus |
 | **START** | Pausa |
 | **SELECT** | Menu do jogo; na fase, emotes |
-| **Fn** (F1 no teclado) | Menu do port |
+| **Fn** (F1 no teclado) | Menu do port. Sem Fn, aperte **L3 + R3** juntos |
 | **SELECT + START** | Fecha o jogo na hora |
 
 Tudo, menos a combinação de fechar, pode ser trocado em **Fn > Configurar botões**.
@@ -112,6 +166,8 @@ Se precisar de mais folga, desligue **Contorno dos personagens** no menu do Fn: 
 |---|---|
 | [`engine/`](engine) | O motor, em C++ com SDL2 e OpenGL ES 2.0 |
 | [`tools/`](tools) | Scripts em Python que convertem os arquivos da sua cópia |
+| [`programa/`](programa) | O Preparador, a janela que roda esses scripts |
+| [`dados/`](dados) | Preços e bônus anotados à mão, porque não estão nos arquivos do jogo |
 | [`docs/`](docs) | Anotações técnicas: formatos, combate, telas, sons, itens |
 | [`packaging/`](packaging) | Atalho para o menu Ports |
 
@@ -130,6 +186,11 @@ Espere falhas e confira antes de reaproveitar.
 | [stb](https://github.com/nothings/stb) | Sean Barrett | Fontes e áudio Vorbis | MIT ou domínio público |
 | [dr_libs](https://github.com/mackron/dr_libs) | David Reid | Áudio WAV e MP3 | MIT-0 ou domínio público |
 | [SDL2](https://github.com/libsdl-org/SDL) | Sam Lantinga e colaboradores | Janela, som e controles | Zlib |
+| [Python](https://www.python.org) | Python Software Foundation | Vai dentro do Preparador | PSF |
+| [NumPy](https://numpy.org) | Equipe do NumPy | Contas da conversão | BSD-3 |
+| [Pillow](https://python-pillow.github.io) | Jeffrey A. Clark e colaboradores | Imagens | MIT-CMU |
+| [Lupa](https://github.com/scoder/lupa) | Stefan Behnel e colaboradores | Lê os scripts Lua do jogo | MIT |
+| [PyInstaller](https://pyinstaller.org) | Equipe do PyInstaller | Junta o Preparador em um arquivo | GPL-2.0 com exceção |
 | [Zig](https://ziglang.org) | Zig Software Foundation | Compilador usado para Windows e R36S | MIT |
 
 A ideia de um motor aberto que lê os arquivos de quem tem o jogo vem de projetos como [OpenMW](https://openmw.org) e

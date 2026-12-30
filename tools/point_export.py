@@ -1,10 +1,10 @@
 """Loja de Pontos do video -> linhas no INICIO de game/progress/point_shop.txt (as do cliente ficam depois). So ids que existem no jogo."""
 import os,re,sys
-H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.join(H,'../../tools')); sys.stdout.reconfigure(encoding='utf-8')
+H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H); sys.stdout.reconfigure(encoding='utf-8')
 import _br
 V='''Chifre de Unicórnio 4000|Proteção Real 9000|Diadema do Bufão 12000|Óculos 4000|Chupeta 4000|Óculos de Gatinho 4000|Tapa-Olho 4000|Óculos para natação 4000|Máscara de Careta 4000|Máscara Assustadora 4000|Máscara Negra 4000|Óculos Matrix 4000|Máscara Alada 4000|Máscara de Xamã 4000|Máscara de Chifre de Bode 4000|Pirulito 4000|Cata-vento de Brinquedo 4000|Bico Falcoeiro 6000|Presas de Escorpião 7000|Máscara do Bufão 12000|Venda da Visão Interior 23000|Máscara do Caos 29000|Asas de borboleta 4000|Asas ferozes 4000|Mochila dos Doces 4000|Escudo Real 9000|Protetor do Bufão 12000|Asas da Visão Interior 23000|Asas do Caos 29000|Laço dos Doces 4000|Asas Reais 9000|Cauda da Visão Interior 23000|Facas do Caos 29000|Escudo do Trovão 4000|Escudos dos Doces 4000|Chifres Reais 9000|Escudos do Bufão 12000|Escudos da Visão Interior 23000|Escudos do Caos 29000|Flocos de Neve 8000|Folha de Fada 8000|Anel Angelical(1 Dia) 8000|Anel Angelical(7 Dias) 44000|Anel da Segunda Marcha (20 Cargas) 8000|Anel da Segunda Marcha (50 Cargas) 16000|Anel de Proteção#60 27000|Anel de Proteção#10 5000|Recarga de Vida 300|Ticket Heróico 1000|Joia de Carta 1000|Ticket do Festival de Missões Evento 1000'''
 N=lambda s: re.sub(r'\s+',' ',s.replace('_',' ')).strip().lower()
-db={}; G=os.path.join(H,'game/')
+db={}; G=os.path.join(H,'../build/game/')
 for f in ('items/items.txt','sysitems/items.txt','setitems/items.txt','craft/items.txt','coordi/cash_items.txt','coordi/cash_extra.txt'):
     for l in open(G+f,encoding='utf-8'):
         m=re.match(r'(?:item|cash) (\d+) (\S+)',l)

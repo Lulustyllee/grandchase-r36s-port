@@ -103,6 +103,8 @@ def stage_order(stgpath):
             if int(c.group(2)) >= 0: cells[(r, int(c.group(1)))] = (int(c.group(2)), int(c.group(3)), int(c.group(4)))
     starts = [k for k, v in cells.items() if v[2] & 1]
     if not cells: return []
+    hidden = [k for k in starts if cells[k][2] & 2]
+    if len(starts) > 1 and hidden and len(hidden) < len(starts): return stage_order_trig(t, cells, starts, hidden)
     cur = starts[0] if starts else min(cells, key=lambda k: cells[k][0])
     seq = [cur]; seen = {cur}
     DIRS = [(1, (0, 1)), (2, (1, 0)), (4, (0, -1)), (8, (-1, 0))]
@@ -129,6 +131,21 @@ def stage_order(stgpath):
         else: seq.append(ends[0])   # sala final sem seta: chega-se por gatilho da sala anterior
     if len(seq) == 1 and len(cells) > 1: return sorted(v[0] for v in cells.values())   # sem setas (Fornalha do Inferno): teleporte por script, ordem numerica
     return [cells[k][0] for k in seq]
+
+
+def stage_order_trig(t, cells, starts, hidden):
+    """Fases com salas que so abrem por gatilho (marcadas como inicio E fim ao mesmo tempo): Castelo de Cazeaje, Ruinas de um Reino Antigo,
+    Karuel e Colapso de Kounat. Ordem: o caminho mais longo pelas setas e, depois, essas salas. As salas vazias que so repetem o cenario ficam fora."""
+    empty = lambda k: not re.search(r"MonsterType|Trigger", (re.search(r"\n\tstage0*%d\s*=(.*?)(?=\n\tstage\d|\Z)" % cells[k][0], t, re.S) or [0, "Trigger"])[1])
+    best = []
+    def walk(k, path):
+        nonlocal best
+        if len(path) > len(best): best = path
+        for bit, (dr, dc) in [(1, (0, 1)), (2, (1, 0)), (4, (0, -1)), (8, (-1, 0))]:
+            n = (k[0] + dr, k[1] + dc)
+            if cells[k][1] & bit and n in cells and n not in path and n not in hidden and not empty(n): walk(n, path + [n])
+    first = next(k for k in starts if k not in hidden); walk(first, [first])
+    return [cells[k][0] for k in best] + sorted(cells[k][0] for k in hidden if k not in best)
 
 
 # ---------------------------------------------------------------- monstros: templates, stats, AI
@@ -803,6 +820,7 @@ def main():
             if i % 25 == 0: print("  estagios %d/%d" % (i, len(jobs)), flush=True)
     with open(os.path.join(OUTBASE, "dungeons.txt" if a.all else "dungeons_partial.txt"), "w") as fh:
         for d in plan:
+            if d["id"] in (72, 83, 98, 99, 100, 101): continue   # 72 e 83: as ondas nao nascem; 98 a 101 abrem pelo Portal Dimensional (modos_export)
             e = EXPGP.get(d["id"], {}); x = "gcid=%d" % d["id"]
             if 0 in e: x += " exp=%d gp=%d lv=%d" % (e[0][1], e[0][2], e[0][0])
             if 255 in e: x += " exp_hard=%d" % e[255][1]

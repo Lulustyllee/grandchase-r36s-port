@@ -1,0 +1,414 @@
+# regras tiradas dos precos lidos no video (build/ref/shop/prices_raw.txt). formato: rule <moeda> <tipo/slot> <nivel ou faixa> <preco>  # n amostras
+# "pacote" = conjunto completo de roupa (elmo+armadura+calca+luva+bota, + manto quando existe; sem arma). Em items.txt esses pacotes estao com slot=armadura.
+# preco igual para todos os personagens e [INF]: o video so mostra a loja com o Uno.
+
+# 1) razao de cada peca sobre o preco do pacote do mesmo conjunto
+rule gp elmo pacote*0.25 0.25  # 23 amostras; 19 exatas arredondando a 3 algarismos significativos; erro medio 0.05%, maximo 0.34%
+rule gp armadura pacote*0.28 0.28  # 23 amostras; 18 exatas arredondando a 3 algarismos significativos; erro medio 0.07%, maximo 0.38%
+rule gp calca pacote*0.23 0.23  # 23 amostras; 19 exatas arredondando a 3 algarismos significativos; erro medio 0.06%, maximo 0.36%
+rule gp luva pacote*0.17 0.17  # 23 amostras; 20 exatas arredondando a 3 algarismos significativos; erro medio 0.06%, maximo 0.21%
+rule gp bota pacote*0.17 0.17  # 23 amostras; 20 exatas arredondando a 3 algarismos significativos; erro medio 0.06%, maximo 0.21%
+rule gp manto pacote*0.23 0.23  # 18 amostras; 14 exatas arredondando a 3 algarismos significativos; erro medio 0.06%, maximo 0.21%
+rule gp arma pacote*0.55 0.55  # 23 amostras; 16 exatas arredondando a 3 algarismos significativos; erro medio 0.06%, maximo 0.43%
+rule vp elmo pacote*0.25 0.25  # 23 amostras; 23 exatas arredondando a centena; erro medio 1.15%, maximo 6.25%
+rule vp armadura pacote*0.28 0.28  # 23 amostras; 23 exatas arredondando a centena; erro medio 1.19%, maximo 5.00%
+rule vp calca pacote*0.23 0.23  # 23 amostras; 23 exatas arredondando a centena; erro medio 1.04%, maximo 4.17%
+rule vp luva pacote*0.17 0.17  # 23 amostras; 23 exatas arredondando a centena; erro medio 1.66%, maximo 6.25%
+rule vp bota pacote*0.17 0.17  # 23 amostras; 23 exatas arredondando a centena; erro medio 1.66%, maximo 6.25%
+rule vp manto pacote*0.23 0.23  # 19 amostras; 19 exatas arredondando a centena; erro medio 0.82%, maximo 2.00%
+rule vp arma pacote*0.55 0.55  # 22 amostras; 22 exatas arredondando a centena; erro medio 0.66%, maximo 2.94%
+
+# 2) equipamento comum (raridade Normal) da loja GP por nivel. Um conjunto a cada 3 niveis: nivel = 9 + 3*ordem.
+# niveis confirmados: 36, 45 e 54 (dica do item no video) e 78 (descricao da caixa "78 nivel" no str_ItemDesc, conjunto Saint Black = da Ordem). Entre 39 e 75 sao interpolados; 12 a 33 [INF] extrapolados.
+# sem formula fechada para preco x nivel: usar a tabela (maior nivel <= nivel do item). Nao vale para raro/epico: nao ha amostra.
+rule gp pacote 12 100  # 1 amostra (da Aventura) nivel [INF]
+rule gp elmo 12 25  # 1 amostra (da Aventura) nivel [INF]
+rule gp armadura 12 28  # 1 amostra (da Aventura) nivel [INF]
+rule gp calca 12 23  # 1 amostra (da Aventura) nivel [INF]
+rule gp luva 12 17  # 1 amostra (da Aventura) nivel [INF]
+rule gp bota 12 17  # 1 amostra (da Aventura) nivel [INF]
+rule gp arma 12 55  # 1 amostra (da Aventura) nivel [INF]
+rule gp pacote 15 1700  # 1 amostra (Romano) nivel [INF]
+rule gp elmo 15 425  # 1 amostra (Romano) nivel [INF]
+rule gp armadura 15 476  # 1 amostra (Romano) nivel [INF]
+rule gp calca 15 391  # 1 amostra (Romano) nivel [INF]
+rule gp luva 15 289  # 1 amostra (Romano) nivel [INF]
+rule gp bota 15 289  # 1 amostra (Romano) nivel [INF]
+rule gp arma 15 935  # 1 amostra (Romano) nivel [INF]
+rule gp pacote 18 2100  # 1 amostra (Dólmen) nivel [INF]
+rule gp elmo 18 525  # 1 amostra (Dólmen) nivel [INF]
+rule gp armadura 18 588  # 1 amostra (Dólmen) nivel [INF]
+rule gp calca 18 483  # 1 amostra (Dólmen) nivel [INF]
+rule gp luva 18 357  # 1 amostra (Dólmen) nivel [INF]
+rule gp bota 18 357  # 1 amostra (Dólmen) nivel [INF]
+rule gp arma 18 1160  # 1 amostra (Dólmen) nivel [INF]
+rule gp pacote 21 3800  # 1 amostra (do Andarilho) nivel [INF]
+rule gp elmo 21 950  # 1 amostra (do Andarilho) nivel [INF]
+rule gp armadura 21 1060  # 1 amostra (do Andarilho) nivel [INF]
+rule gp calca 21 874  # 1 amostra (do Andarilho) nivel [INF]
+rule gp luva 21 646  # 1 amostra (do Andarilho) nivel [INF]
+rule gp bota 21 646  # 1 amostra (do Andarilho) nivel [INF]
+rule gp arma 21 2090  # 1 amostra (do Andarilho) nivel [INF]
+rule gp pacote 24 4800  # 1 amostra (da Montanha) nivel [INF]
+rule gp elmo 24 1200  # 1 amostra (da Montanha) nivel [INF]
+rule gp armadura 24 1340  # 1 amostra (da Montanha) nivel [INF]
+rule gp calca 24 1100  # 1 amostra (da Montanha) nivel [INF]
+rule gp luva 24 816  # 1 amostra (da Montanha) nivel [INF]
+rule gp bota 24 816  # 1 amostra (da Montanha) nivel [INF]
+rule gp arma 24 2640  # 1 amostra (da Montanha) nivel [INF]
+rule gp pacote 27 7600  # 1 amostra (do Guardião Divino) nivel [INF]
+rule gp elmo 27 1900  # 1 amostra (do Guardião Divino) nivel [INF]
+rule gp armadura 27 2130  # 1 amostra (do Guardião Divino) nivel [INF]
+rule gp calca 27 1750  # 1 amostra (do Guardião Divino) nivel [INF]
+rule gp luva 27 1290  # 1 amostra (do Guardião Divino) nivel [INF]
+rule gp bota 27 1290  # 1 amostra (do Guardião Divino) nivel [INF]
+rule gp manto 27 1750  # 1 amostra (do Guardião Divino) nivel [INF]
+rule gp arma 27 4180  # 1 amostra (do Guardião Divino) nivel [INF]
+rule gp pacote 30 9100  # 1 amostra (Sagrado) nivel [INF]
+rule gp elmo 30 2280  # 1 amostra (Sagrado) nivel [INF]
+rule gp armadura 30 2550  # 1 amostra (Sagrado) nivel [INF]
+rule gp calca 30 2090  # 1 amostra (Sagrado) nivel [INF]
+rule gp luva 30 1550  # 1 amostra (Sagrado) nivel [INF]
+rule gp bota 30 1550  # 1 amostra (Sagrado) nivel [INF]
+rule gp manto 30 2090  # 1 amostra (Sagrado) nivel [INF]
+rule gp arma 30 5010  # 1 amostra (Sagrado) nivel [INF]
+rule gp pacote 33 16400  # 1 amostra (do Invasor) nivel [INF]
+rule gp elmo 33 4100  # 1 amostra (do Invasor) nivel [INF]
+rule gp armadura 33 4590  # 1 amostra (do Invasor) nivel [INF]
+rule gp calca 33 3770  # 1 amostra (do Invasor) nivel [INF]
+rule gp luva 33 2790  # 1 amostra (do Invasor) nivel [INF]
+rule gp bota 33 2790  # 1 amostra (do Invasor) nivel [INF]
+rule gp manto 33 3770  # 1 amostra (do Invasor) nivel [INF]
+rule gp arma 33 9020  # 1 amostra (do Invasor) nivel [INF]
+rule gp pacote 36 19800  # 1 amostra (do Luar)
+rule gp elmo 36 4950  # 1 amostra (do Luar)
+rule gp armadura 36 5540  # 1 amostra (do Luar)
+rule gp calca 36 4550  # 1 amostra (do Luar)
+rule gp luva 36 3370  # 1 amostra (do Luar)
+rule gp bota 36 3370  # 1 amostra (do Luar)
+rule gp manto 36 4550  # 1 amostra (do Luar)
+rule gp arma 36 10900  # 1 amostra (do Luar)
+rule gp pacote 39 30500  # 1 amostra (do Batedor) nivel interpolado
+rule gp elmo 39 7630  # 1 amostra (do Batedor) nivel interpolado
+rule gp armadura 39 8540  # 1 amostra (do Batedor) nivel interpolado
+rule gp calca 39 7020  # 1 amostra (do Batedor) nivel interpolado
+rule gp luva 39 5190  # 1 amostra (do Batedor) nivel interpolado
+rule gp bota 39 5190  # 1 amostra (do Batedor) nivel interpolado
+rule gp manto 39 7020  # 1 amostra (do Batedor) nivel interpolado
+rule gp arma 39 16800  # 1 amostra (do Batedor) nivel interpolado
+rule gp pacote 42 35000  # 1 amostra (do Falcão) nivel interpolado
+rule gp elmo 42 8750  # 1 amostra (do Falcão) nivel interpolado
+rule gp armadura 42 9800  # 1 amostra (do Falcão) nivel interpolado
+rule gp calca 42 8050  # 1 amostra (do Falcão) nivel interpolado
+rule gp luva 42 5950  # 1 amostra (do Falcão) nivel interpolado
+rule gp bota 42 5950  # 1 amostra (do Falcão) nivel interpolado
+rule gp manto 42 8050  # 1 amostra (do Falcão) nivel interpolado
+rule gp arma 42 19300  # 1 amostra (do Falcão) nivel interpolado
+rule gp pacote 45 40400  # 1 amostra (do Pégaso)
+rule gp elmo 45 10100  # 1 amostra (do Pégaso)
+rule gp armadura 45 11300  # 1 amostra (do Pégaso)
+rule gp calca 45 9290  # 1 amostra (do Pégaso)
+rule gp luva 45 6870  # 1 amostra (do Pégaso)
+rule gp bota 45 6870  # 1 amostra (do Pégaso)
+rule gp manto 45 9290  # 1 amostra (do Pégaso)
+rule gp arma 45 22200  # 1 amostra (do Pégaso)
+rule gp pacote 48 58200  # 1 amostra (do Touro) nivel interpolado
+rule gp elmo 48 14600  # 1 amostra (do Touro) nivel interpolado
+rule gp armadura 48 16300  # 1 amostra (do Touro) nivel interpolado
+rule gp calca 48 13400  # 1 amostra (do Touro) nivel interpolado
+rule gp luva 48 9890  # 1 amostra (do Touro) nivel interpolado
+rule gp bota 48 9890  # 1 amostra (do Touro) nivel interpolado
+rule gp manto 48 13400  # 1 amostra (do Touro) nivel interpolado
+rule gp arma 48 32000  # 1 amostra (do Touro) nivel interpolado
+rule gp pacote 51 80600  # 1 amostra (Canaban) nivel interpolado
+rule gp elmo 51 20200  # 1 amostra (Canaban) nivel interpolado
+rule gp armadura 51 22600  # 1 amostra (Canaban) nivel interpolado
+rule gp calca 51 18500  # 1 amostra (Canaban) nivel interpolado
+rule gp luva 51 13700  # 1 amostra (Canaban) nivel interpolado
+rule gp bota 51 13700  # 1 amostra (Canaban) nivel interpolado
+rule gp manto 51 18500  # 1 amostra (Canaban) nivel interpolado
+rule gp arma 51 44300  # 1 amostra (Canaban) nivel interpolado
+rule gp pacote 54 108600  # 1 amostra (Celestial)
+rule gp elmo 54 27200  # 1 amostra (Celestial)
+rule gp armadura 54 30400  # 1 amostra (Celestial)
+rule gp calca 54 25000  # 1 amostra (Celestial)
+rule gp luva 54 18500  # 1 amostra (Celestial)
+rule gp bota 54 18500  # 1 amostra (Celestial)
+rule gp manto 54 25000  # 1 amostra (Celestial)
+rule gp arma 54 59700  # 1 amostra (Celestial)
+rule gp pacote 57 179100  # 1 amostra (Meister) nivel interpolado
+rule gp elmo 57 44800  # 1 amostra (Meister) nivel interpolado
+rule gp armadura 57 50100  # 1 amostra (Meister) nivel interpolado
+rule gp calca 57 41200  # 1 amostra (Meister) nivel interpolado
+rule gp luva 57 30400  # 1 amostra (Meister) nivel interpolado
+rule gp bota 57 30400  # 1 amostra (Meister) nivel interpolado
+rule gp manto 57 41200  # 1 amostra (Meister) nivel interpolado
+rule gp arma 57 98500  # 1 amostra (Meister) nivel interpolado
+rule gp pacote 60 227400  # 1 amostra (Grand Chase) nivel interpolado
+rule gp elmo 60 56900  # 1 amostra (Grand Chase) nivel interpolado
+rule gp armadura 60 63700  # 1 amostra (Grand Chase) nivel interpolado
+rule gp calca 60 52300  # 1 amostra (Grand Chase) nivel interpolado
+rule gp luva 60 38700  # 1 amostra (Grand Chase) nivel interpolado
+rule gp bota 60 38700  # 1 amostra (Grand Chase) nivel interpolado
+rule gp manto 60 52300  # 1 amostra (Grand Chase) nivel interpolado
+rule gp arma 60 125100  # 1 amostra (Grand Chase) nivel interpolado
+rule gp pacote 63 262700  # 1 amostra (da Valquíria) nivel interpolado
+rule gp elmo 63 65700  # 1 amostra (da Valquíria) nivel interpolado
+rule gp armadura 63 73600  # 1 amostra (da Valquíria) nivel interpolado
+rule gp calca 63 60400  # 1 amostra (da Valquíria) nivel interpolado
+rule gp luva 63 44700  # 1 amostra (da Valquíria) nivel interpolado
+rule gp bota 63 44700  # 1 amostra (da Valquíria) nivel interpolado
+rule gp manto 63 60400  # 1 amostra (da Valquíria) nivel interpolado
+rule gp arma 63 144500  # 1 amostra (da Valquíria) nivel interpolado
+rule gp pacote 66 358400  # 1 amostra (da Guarda Real) nivel interpolado
+rule gp elmo 66 89600  # 1 amostra (da Guarda Real) nivel interpolado
+rule gp armadura 66 100400  # 1 amostra (da Guarda Real) nivel interpolado
+rule gp calca 66 82400  # 1 amostra (da Guarda Real) nivel interpolado
+rule gp luva 66 60900  # 1 amostra (da Guarda Real) nivel interpolado
+rule gp bota 66 60900  # 1 amostra (da Guarda Real) nivel interpolado
+rule gp manto 66 82400  # 1 amostra (da Guarda Real) nivel interpolado
+rule gp arma 66 197100  # 1 amostra (da Guarda Real) nivel interpolado
+rule gp pacote 69 446000  # 1 amostra (do Aço Frio) nivel interpolado
+rule gp elmo 69 111500  # 1 amostra (do Aço Frio) nivel interpolado
+rule gp armadura 69 124900  # 1 amostra (do Aço Frio) nivel interpolado
+rule gp calca 69 102600  # 1 amostra (do Aço Frio) nivel interpolado
+rule gp luva 69 75800  # 1 amostra (do Aço Frio) nivel interpolado
+rule gp bota 69 75800  # 1 amostra (do Aço Frio) nivel interpolado
+rule gp manto 69 102600  # 1 amostra (do Aço Frio) nivel interpolado
+rule gp arma 69 245300  # 1 amostra (do Aço Frio) nivel interpolado
+rule gp pacote 72 884200  # 1 amostra (do General) nivel interpolado
+rule gp elmo 72 221100  # 1 amostra (do General) nivel interpolado
+rule gp armadura 72 247600  # 1 amostra (do General) nivel interpolado
+rule gp calca 72 203400  # 1 amostra (do General) nivel interpolado
+rule gp luva 72 150300  # 1 amostra (do General) nivel interpolado
+rule gp bota 72 150300  # 1 amostra (do General) nivel interpolado
+rule gp manto 72 203400  # 1 amostra (do General) nivel interpolado
+rule gp arma 72 486300  # 1 amostra (do General) nivel interpolado
+rule gp pacote 75 1278000  # 1 amostra (da Guerra) nivel interpolado
+rule gp elmo 75 319500  # 1 amostra (da Guerra) nivel interpolado
+rule gp armadura 75 357800  # 1 amostra (da Guerra) nivel interpolado
+rule gp calca 75 293900  # 1 amostra (da Guerra) nivel interpolado
+rule gp luva 75 217300  # 1 amostra (da Guerra) nivel interpolado
+rule gp bota 75 217300  # 1 amostra (da Guerra) nivel interpolado
+rule gp manto 75 293900  # 1 amostra (da Guerra) nivel interpolado
+rule gp arma 75 702900  # 1 amostra (da Guerra) nivel interpolado
+rule gp pacote 78 5646000  # 1 amostra (da Ordem)
+rule gp elmo 78 1411500  # 1 amostra (da Ordem)
+rule gp armadura 78 1580900  # 1 amostra (da Ordem)
+rule gp calca 78 1298600  # 1 amostra (da Ordem)
+rule gp luva 78 959800  # 1 amostra (da Ordem)
+rule gp bota 78 959800  # 1 amostra (da Ordem)
+rule gp manto 78 1298600  # 1 amostra (da Ordem)
+rule gp arma 78 3105300  # 1 amostra (da Ordem)
+
+# 3) conjuntos da loja VP: o nivel nao aparece no video nem nos arquivos; a chave e o conjunto, na ordem da loja
+rule vp pacote conjunto:da_Elite_Romana 2500  # 1 amostra
+rule vp elmo conjunto:da_Elite_Romana 600  # 1 amostra
+rule vp armadura conjunto:da_Elite_Romana 700  # 1 amostra
+rule vp calca conjunto:da_Elite_Romana 600  # 1 amostra
+rule vp luva conjunto:da_Elite_Romana 400  # 1 amostra
+rule vp bota conjunto:da_Elite_Romana 400  # 1 amostra
+rule vp arma conjunto:da_Elite_Romana 1400  # 1 amostra
+rule vp pacote conjunto:de_Viking 3000  # 1 amostra
+rule vp elmo conjunto:de_Viking 800  # 1 amostra
+rule vp armadura conjunto:de_Viking 800  # 1 amostra
+rule vp calca conjunto:de_Viking 700  # 1 amostra
+rule vp luva conjunto:de_Viking 500  # 1 amostra
+rule vp bota conjunto:de_Viking 500  # 1 amostra
+rule vp arma conjunto:de_Viking 1700  # 1 amostra
+rule vp pacote conjunto:de_Mithril 3500  # 1 amostra
+rule vp elmo conjunto:de_Mithril 900  # 1 amostra
+rule vp armadura conjunto:de_Mithril 1000  # 1 amostra
+rule vp calca conjunto:de_Mithril 800  # 1 amostra
+rule vp luva conjunto:de_Mithril 600  # 1 amostra
+rule vp bota conjunto:de_Mithril 600  # 1 amostra
+rule vp arma conjunto:de_Mithril 1900  # 1 amostra
+rule vp pacote conjunto:Naska 4000  # 1 amostra
+rule vp elmo conjunto:Naska 1000  # 1 amostra
+rule vp armadura conjunto:Naska 1100  # 1 amostra
+rule vp calca conjunto:Naska 900  # 1 amostra
+rule vp luva conjunto:Naska 700  # 1 amostra
+rule vp bota conjunto:Naska 700  # 1 amostra
+rule vp arma conjunto:Naska 2200  # 1 amostra
+rule vp pacote conjunto:de_Cristal 4800  # 1 amostra
+rule vp elmo conjunto:de_Cristal 1200  # 1 amostra
+rule vp armadura conjunto:de_Cristal 1300  # 1 amostra
+rule vp calca conjunto:de_Cristal 1100  # 1 amostra
+rule vp luva conjunto:de_Cristal 800  # 1 amostra
+rule vp bota conjunto:de_Cristal 800  # 1 amostra
+rule vp manto conjunto:de_Cristal 1100  # 1 amostra
+rule vp arma conjunto:de_Cristal 2600  # 1 amostra
+rule vp pacote conjunto:da_Perfeição 5600  # 1 amostra
+rule vp elmo conjunto:da_Perfeição 1400  # 1 amostra
+rule vp armadura conjunto:da_Perfeição 1600  # 1 amostra
+rule vp calca conjunto:da_Perfeição 1300  # 1 amostra
+rule vp luva conjunto:da_Perfeição 1000  # 1 amostra
+rule vp bota conjunto:da_Perfeição 1000  # 1 amostra
+rule vp manto conjunto:da_Perfeição 1300  # 1 amostra
+rule vp arma conjunto:da_Perfeição 3100  # 1 amostra
+rule vp pacote conjunto:do_Imortal 7400  # 1 amostra
+rule vp elmo conjunto:do_Imortal 1900  # 1 amostra
+rule vp armadura conjunto:do_Imortal 2100  # 1 amostra
+rule vp calca conjunto:do_Imortal 1700  # 1 amostra
+rule vp luva conjunto:do_Imortal 1300  # 1 amostra
+rule vp bota conjunto:do_Imortal 1300  # 1 amostra
+rule vp manto conjunto:do_Imortal 1700  # 1 amostra
+rule vp arma conjunto:do_Imortal 4100  # 1 amostra
+rule vp pacote conjunto:Egípcio 9200  # 1 amostra
+rule vp elmo conjunto:Egípcio 2300  # 1 amostra
+rule vp armadura conjunto:Egípcio 2600  # 1 amostra
+rule vp calca conjunto:Egípcio 2100  # 1 amostra
+rule vp luva conjunto:Egípcio 1600  # 1 amostra
+rule vp bota conjunto:Egípcio 1600  # 1 amostra
+rule vp manto conjunto:Egípcio 2100  # 1 amostra
+rule vp arma conjunto:Egípcio 5100  # 1 amostra
+rule vp pacote conjunto:Serdin 9800  # 1 amostra
+rule vp elmo conjunto:Serdin 2500  # 1 amostra
+rule vp armadura conjunto:Serdin 2700  # 1 amostra
+rule vp calca conjunto:Serdin 2300  # 1 amostra
+rule vp luva conjunto:Serdin 1700  # 1 amostra
+rule vp bota conjunto:Serdin 1700  # 1 amostra
+rule vp manto conjunto:Serdin 2300  # 1 amostra
+rule vp arma conjunto:Serdin 5400  # 1 amostra
+rule vp pacote conjunto:Infernal 10400  # 1 amostra
+rule vp elmo conjunto:Infernal 2600  # 1 amostra
+rule vp armadura conjunto:Infernal 2900  # 1 amostra
+rule vp calca conjunto:Infernal 2400  # 1 amostra
+rule vp luva conjunto:Infernal 1800  # 1 amostra
+rule vp bota conjunto:Infernal 1800  # 1 amostra
+rule vp manto conjunto:Infernal 2400  # 1 amostra
+rule vp arma conjunto:Infernal 5700  # 1 amostra
+rule vp pacote conjunto:do_Inseto 11000  # 1 amostra
+rule vp elmo conjunto:do_Inseto 2800  # 1 amostra
+rule vp armadura conjunto:do_Inseto 3100  # 1 amostra
+rule vp calca conjunto:do_Inseto 2500  # 1 amostra
+rule vp luva conjunto:do_Inseto 1900  # 1 amostra
+rule vp bota conjunto:do_Inseto 1900  # 1 amostra
+rule vp manto conjunto:do_Inseto 2500  # 1 amostra
+rule vp arma conjunto:do_Inseto 6100  # 1 amostra
+rule vp pacote conjunto:do_Tigre 11600  # 1 amostra
+rule vp elmo conjunto:do_Tigre 2900  # 1 amostra
+rule vp armadura conjunto:do_Tigre 3200  # 1 amostra
+rule vp calca conjunto:do_Tigre 2700  # 1 amostra
+rule vp luva conjunto:do_Tigre 2000  # 1 amostra
+rule vp bota conjunto:do_Tigre 2000  # 1 amostra
+rule vp manto conjunto:do_Tigre 2700  # 1 amostra
+rule vp arma conjunto:do_Tigre 6400  # 1 amostra
+rule vp pacote conjunto:de_Felice 12200  # 1 amostra
+rule vp elmo conjunto:de_Felice 3100  # 1 amostra
+rule vp armadura conjunto:de_Felice 3400  # 1 amostra
+rule vp calca conjunto:de_Felice 2800  # 1 amostra
+rule vp luva conjunto:de_Felice 2100  # 1 amostra
+rule vp bota conjunto:de_Felice 2100  # 1 amostra
+rule vp manto conjunto:de_Felice 2800  # 1 amostra
+rule vp arma conjunto:de_Felice 6700  # 1 amostra
+rule vp pacote conjunto:da_Aurora 12800  # 1 amostra
+rule vp elmo conjunto:da_Aurora 3200  # 1 amostra
+rule vp armadura conjunto:da_Aurora 3600  # 1 amostra
+rule vp calca conjunto:da_Aurora 2900  # 1 amostra
+rule vp luva conjunto:da_Aurora 2200  # 1 amostra
+rule vp bota conjunto:da_Aurora 2200  # 1 amostra
+rule vp manto conjunto:da_Aurora 2900  # 1 amostra
+rule vp arma conjunto:da_Aurora 7000  # 1 amostra
+rule vp pacote conjunto:da_Ruína 13400  # 1 amostra
+rule vp elmo conjunto:da_Ruína 3400  # 1 amostra
+rule vp armadura conjunto:da_Ruína 3800  # 1 amostra
+rule vp calca conjunto:da_Ruína 3100  # 1 amostra
+rule vp luva conjunto:da_Ruína 2300  # 1 amostra
+rule vp bota conjunto:da_Ruína 2300  # 1 amostra
+rule vp manto conjunto:da_Ruína 3100  # 1 amostra
+rule vp arma conjunto:da_Ruína 7400  # 1 amostra
+rule vp pacote conjunto:do_Templário 14000  # 1 amostra
+rule vp elmo conjunto:do_Templário 3500  # 1 amostra
+rule vp armadura conjunto:do_Templário 3900  # 1 amostra
+rule vp calca conjunto:do_Templário 3200  # 1 amostra
+rule vp luva conjunto:do_Templário 2400  # 1 amostra
+rule vp bota conjunto:do_Templário 2400  # 1 amostra
+rule vp manto conjunto:do_Templário 3200  # 1 amostra
+rule vp arma conjunto:do_Templário 7700  # 1 amostra
+rule vp pacote conjunto:Ashukel 14600  # 1 amostra
+rule vp elmo conjunto:Ashukel 3700  # 1 amostra
+rule vp armadura conjunto:Ashukel 4100  # 1 amostra
+rule vp calca conjunto:Ashukel 3400  # 1 amostra
+rule vp luva conjunto:Ashukel 2500  # 1 amostra
+rule vp bota conjunto:Ashukel 2500  # 1 amostra
+rule vp manto conjunto:Ashukel 3400  # 1 amostra
+rule vp arma conjunto:Ashukel 8000  # 1 amostra
+rule vp pacote conjunto:do_Piloto 15200  # 1 amostra
+rule vp elmo conjunto:do_Piloto 3800  # 1 amostra
+rule vp armadura conjunto:do_Piloto 4300  # 1 amostra
+rule vp calca conjunto:do_Piloto 3500  # 1 amostra
+rule vp luva conjunto:do_Piloto 2600  # 1 amostra
+rule vp bota conjunto:do_Piloto 2600  # 1 amostra
+rule vp manto conjunto:do_Piloto 3500  # 1 amostra
+rule vp arma conjunto:do_Piloto 8400  # 1 amostra
+rule vp pacote conjunto:de_Querubim 15800  # 1 amostra
+rule vp elmo conjunto:de_Querubim 4000  # 1 amostra
+rule vp armadura conjunto:de_Querubim 4400  # 1 amostra
+rule vp calca conjunto:de_Querubim 3600  # 1 amostra
+rule vp luva conjunto:de_Querubim 2700  # 1 amostra
+rule vp bota conjunto:de_Querubim 2700  # 1 amostra
+rule vp manto conjunto:de_Querubim 3600  # 1 amostra
+rule vp arma conjunto:de_Querubim 8700  # 1 amostra
+rule vp pacote conjunto:da_Nobreza 16400  # 1 amostra
+rule vp elmo conjunto:da_Nobreza 4100  # 1 amostra
+rule vp armadura conjunto:da_Nobreza 4600  # 1 amostra
+rule vp calca conjunto:da_Nobreza 3800  # 1 amostra
+rule vp luva conjunto:da_Nobreza 2800  # 1 amostra
+rule vp bota conjunto:da_Nobreza 2800  # 1 amostra
+rule vp manto conjunto:da_Nobreza 3800  # 1 amostra
+rule vp arma conjunto:da_Nobreza 9000  # 1 amostra
+rule vp pacote conjunto:de_Baldur 17000  # 1 amostra
+rule vp elmo conjunto:de_Baldur 4300  # 1 amostra
+rule vp armadura conjunto:de_Baldur 4800  # 1 amostra
+rule vp calca conjunto:de_Baldur 3900  # 1 amostra
+rule vp luva conjunto:de_Baldur 2900  # 1 amostra
+rule vp bota conjunto:de_Baldur 2900  # 1 amostra
+rule vp manto conjunto:de_Baldur 3900  # 1 amostra
+rule vp arma conjunto:de_Baldur 9400  # 1 amostra
+rule vp pacote conjunto:de_Fenrir 17600  # 1 amostra
+rule vp elmo conjunto:de_Fenrir 4400  # 1 amostra
+rule vp armadura conjunto:de_Fenrir 4900  # 1 amostra
+rule vp calca conjunto:de_Fenrir 4000  # 1 amostra
+rule vp luva conjunto:de_Fenrir 3000  # 1 amostra
+rule vp bota conjunto:de_Fenrir 3000  # 1 amostra
+rule vp manto conjunto:de_Fenrir 4000  # 1 amostra
+rule vp pacote conjunto:do_Cérbero 17600  # 1 amostra
+rule vp elmo conjunto:do_Cérbero 4400  # 1 amostra
+rule vp armadura conjunto:do_Cérbero 4900  # 1 amostra
+rule vp calca conjunto:do_Cérbero 4000  # 1 amostra
+rule vp luva conjunto:do_Cérbero 3000  # 1 amostra
+rule vp bota conjunto:do_Cérbero 3000  # 1 amostra
+rule vp manto conjunto:do_Cérbero 4000  # 1 amostra
+rule vp arma conjunto:do_Cérbero 9700  # 1 amostra
+
+# 4) roupa visual (coordi) por peca
+rule vp visual_elmo todos 4000  # 17 amostras, todas iguais
+rule vp visual_armadura todos 4000  # 18 amostras, todas iguais
+rule vp visual_calca todos 4000  # 16 amostras, todas iguais
+rule vp visual_luva todos 2500  # 13 amostras, todas iguais
+rule vp visual_bota todos 2500  # 17 amostras, todas iguais
+rule vp visual_manto todos 3500  # 11 amostras, todas iguais
+rule vp visual_acessorio todos 3500  # 60 amostras, todas iguais
+rule vp visual_pacote soma_das_pecas*0.90 0.90  # 19 amostras (truncar a centena); 16 exatas; excecoes: Noite e Meninos Descolados 15000 (seria 15300), Agente 21000 (seria 21600); [INF] composicao deduzida das pecas avulsas do mesmo visual a venda, Tuxedo e Agente supondo +2 acessorios
+rule vp visual_traje_inteiro todos 15000  # 5 amostras, todas iguais (os 3 trajes vendidos em GP custam 8000000 GP)
+
+# 5) acessorio de atributo da loja VP, por familia (faixa de ids em cash_items.txt). A loja R cobra 10x.
+rule vp acessorio id:501360-502970 400  # 21 amostras (nomes), 21 iguais; familia avulsos e Doces/Trovao/Borboleta/Unicornio; 118 de 160 ids da faixa ja tem preco lido
+rule vp acessorio id:502980-503020 600  # 1 amostras (nomes), 1 iguais; familia Falcoeiro; 1 de 5 ids da faixa ja tem preco lido
+rule vp acessorio id:503030-503060 700  # 1 amostras (nomes), 1 iguais; familia Escorpiao; 1 de 4 ids da faixa ja tem preco lido
+rule vp acessorio id:503110-503580 900  # 4 amostras (nomes), 4 iguais; familia Real; 48 de 48 ids da faixa ja tem preco lido
+rule vp acessorio id:503590-504060 1200  # 4 amostras (nomes), 4 iguais; familia Bufao; 48 de 48 ids da faixa ja tem preco lido
+rule vp acessorio id:504070-504540 2300  # 4 amostras (nomes), 4 iguais; familia Visao Interior; 48 de 48 ids da faixa ja tem preco lido
+rule vp acessorio id:504550-505020 2900  # 4 amostras (nomes), 4 iguais; familia Caos; 48 de 48 ids da faixa ja tem preco lido
+rule r acessorio vp*10 10  # 45 amostras, 45 exatas (Aneis de Protecao tambem: 2700->27000, 500->5000; nao vale para Joia de Carta: 300 VP e 1000 R)
+rule gp acessorio_comum todos 1000  # 14 amostras, 12 iguais; excecoes: Colar do Vento 3000 e Tornozeleira Defensiva 2500
+
+# 6) outros tipos
+rule vp colar observado 2200  # 1 amostras de 14
+rule vp colar observado 3500  # 9 amostras de 14
+rule vp colar observado 5500  # 4 amostras de 14
+rule vp carta_de_mascote observado 5000  # 7 amostras de 11
+rule vp carta_de_mascote observado 7000  # 4 amostras de 11
+rule vp visual_de_mascote todos 1700  # 7 amostras, 6 iguais; excecao Tammy Rosa 2000
+rule vp movimento todos 2500  # 18 amostras, todas iguais

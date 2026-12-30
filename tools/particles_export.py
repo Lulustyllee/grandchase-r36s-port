@@ -22,8 +22,7 @@ def rd(p): return open(p, "rb").read().decode("cp949", "replace")
 def ktp_files():
     d = os.path.join(EX, "particle_script")
     if not os.path.exists(os.path.join(d, "particles.lua")):
-        os.system('python -I "%s" "%s" --out "%s" --decrypt' % (os.path.join(ROOT, "tools", "kom_extract.py"),
-                  os.path.join(GD, "Stage", "particle_script.kom"), d))
+        import subprocess, sys; subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'kom_extract.py'), os.path.join(GD, 'Stage', 'particle_script.kom'), '--out', d, '--decrypt'])
     fs = [f for f in sorted(os.listdir(d)) if f.lower().endswith((".ktp", ".stg"))]
     return [os.path.join(d, f) for f in fs]
 

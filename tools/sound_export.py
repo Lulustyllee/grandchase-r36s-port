@@ -30,7 +30,7 @@ SFX_IDS = {
 }
 EXTRA_NAMES = {  # eventos por nome de wav (sem ID conhecido no script)
     "gate_open": "gateopen.wav", "boss_alarm": "danger.wav", "stage_clear": "completed.wav",
-    "game_over": "failed.wav", "levelup": "LevelUpEffect.wav", "mon_orc_atk": "mon_BloodyWindOrc_Fighter_Swing.wav",
+    "game_over": "failed.wav", "levelup": "LevelUpEffect.wav", "potion": "Potion_Drink.wav", "mon_orc_atk": "mon_BloodyWindOrc_Fighter_Swing.wav",
 }
 # nome de BGM -> GC_BGM_* (Enum.stg / music.stg mediaN)
 BGM_TRACKS = {"title": 19, "menu": 26, "world": 26, "square": 27, "win": 3, "lose": 4, "main_theme": 0,

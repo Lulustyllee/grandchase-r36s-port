@@ -69,7 +69,16 @@ inline size_t readBgm(short* out, size_t frames) {
         size_t n = 0;
         if (s.mp3Open) {
             static std::vector<float> tmp; tmp.resize((frames - got) * 2);
-            n = (size_t)drmp3_read_pcm_frames_f32(s.mp3, frames - got, tmp.data());
+            if (s.mp3->sampleRate == (drmp3_uint32)RATE) n = (size_t)drmp3_read_pcm_frames_f32(s.mp3, frames - got, tmp.data());
+            else {   // faixa em outra taxa (2 das 130 do jogo): interpola para 44100
+                static std::vector<float> in; static double pos = 0; static float a[2], b[2]; double st = s.mp3->sampleRate / (double)RATE; size_t w = frames - got, need = (size_t)(pos + w * st), k = 0;
+                in.resize(need * 2 + 2); size_t m = need ? (size_t)drmp3_read_pcm_frames_f32(s.mp3, need, in.data()) : 0;
+                for (; n < w; n++) {
+                    double q = pos + st; size_t adv = (size_t)q; if (k + adv > m) break;
+                    for (; adv; adv--, k++) { a[0] = b[0]; a[1] = b[1]; b[0] = in[k * 2]; b[1] = in[k * 2 + 1]; }
+                    pos = q - (size_t)q; for (int c = 0; c < 2; c++) tmp[n * 2 + c] = a[c] + (b[c] - a[c]) * (float)pos;
+                }
+            }
             for (size_t i = 0; i < n * 2; i++) { float f = tmp[i]; f = f > 1 ? 1 : (f < -1 ? -1 : f); out[got * 2 + i] = (short)(f * 32767); }
         } else if (s.wavOpen) {
             static std::vector<short> tmp; tmp.resize((frames - got) * s.wav.channels);
@@ -182,7 +191,6 @@ inline void playBgm(const char* nome, bool once = false) {   // nome == "" ou nu
         if (e == ".mp3") {
             for (size_t i = 0; i < s.kept.size(); i++) if (s.kept[i].name == n) { if (once) { drmp3_uninit(s.kept[i].d); delete s.kept[i].d; } else { s.mp3 = s.kept[i].d; s.mp3Open = true; } s.kept.erase(s.kept.begin() + i); break; }
             if (!s.mp3Open) { s.mp3 = new drmp3; s.mp3Open = drmp3_init_file(s.mp3, p.c_str(), nullptr) != 0; if (!s.mp3Open) { delete s.mp3; s.mp3 = nullptr; } }
-            // obs: mp3 em taxa != 44100 toca com pitch alterado (SDL nao reamostra o stream); converter antes se ocorrer
         } else if (e == ".wav") s.wavOpen = drwav_init_file(&s.wav, p.c_str(), nullptr) != 0;
         s.bgmOn = s.mp3Open || s.wavOpen;
     }

@@ -93,7 +93,13 @@ public:
         return !wallTypes.empty();
     }
     // Troca de sala: apaga tudo da anterior (menos os tipos de parede) e le a nova. Devolve false se o arquivo nao existe.
+    // Funcao sem Repetir que ja rodou nesta sala nao roda de novo quando o jogador volta a ela na mesma partida (Karuel: a sala 3 manda para a 7 so na 1a visita).
+    std::map<std::string, std::vector<bool>> past; std::string room;
+    void newRun() { past.clear(); room.clear(); }
+    template <class F> void each(F fn) { size_t n = 0; for (auto& t : trigs) for (auto* L : {&t.ev, &t.cond, &t.act}) for (auto& q : *L) fn(q, n++); }
     bool load(const std::string& path) {
+        if (!room.empty()) { auto& v = past[room]; each([&](Fn& q, size_t) { v.push_back(!q.rep && q.done); }); }
+        room = path;
         trigs.clear(); walls.clear(); tiles.clear(); for (auto& o : objs) o = Obj(); acc = 0; fade = 0; water = false; weather = 0; windX = windY = windJump = 0;
         std::ifstream f(path); if (!f) return false;
         std::string l, k, w; int nSubj = 0;
@@ -109,6 +115,7 @@ public:
                 rearm(q); auto& T = trigs.back(); (k == "e" ? T.ev : k == "c" ? T.cond : T.act).push_back(q);
             }
         }
+        if (auto i = past.find(path); i != past.end()) { each([&](Fn& q, size_t n) { if (n < i->second.size() && i->second[n]) q.done = true; }); past.erase(i); }
         return true;
     }
     void tick(float dt, const In& in) {

@@ -3,13 +3,13 @@
 Saida: <dados>/equip/<chave>.prt e linhas novas em equip/equip.txt (depois da marca "# [itens]"); arruma o tipo de peca (offset 12 do GCP1) de todos
 os .prt de equip/ e coordi/ para o espaco certo do item (0 elmo .. 6 arma, 261 = adorno que soma). Rodar depois de itens3_export.py ficar pronto."""
 import os,sys,io,struct,re
-HERE=os.path.dirname(os.path.abspath(__file__)); os.environ['GC_SCRATCH']=os.path.join(HERE,'tmp'); os.makedirs(os.path.join(HERE,'tmp'),exist_ok=True)
+HERE=os.path.dirname(os.path.abspath(__file__)); os.environ['GC_SCRATCH']=os.path.join(HERE,'../build/tmp_itens3'); os.makedirs(os.path.join(HERE,'../build/tmp_itens3'),exist_ok=True)
 sys.path[:0]=[os.path.join(HERE,'py'),os.path.join(HERE,'..','..','tools')]
 import chars_export as X, convert as C, coordi_export as CO
 from PIL import Image
 from m1 import *
 # itens da Loja de Moedas Epicas (agente telas), ja com o espaco certo: as Asas do Harkyon somam, nao ocupam o manto
-for l in open(os.path.join(HERE,'epic_items.txt'),encoding='utf-8'):
+for l in open(G+'epic/items.txt',encoding='utf-8'):
     t=l.split()
     if t and t[0]=='item' and int(t[1]) not in D:
         k=dict(x.split('=',1) for x in t[3:] if '=' in x); D[int(t[1])]=dict(name=t[2],slot=k['slot'],ch=-1 if k['char']=='-' else int(k['char'])); src[int(t[1])]='epic'

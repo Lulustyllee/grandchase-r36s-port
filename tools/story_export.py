@@ -156,3 +156,4 @@ def main():
         C.write_tex(im.crop(box), os.path.join(OUT, "portraits", "p%d.tex" % sid)); n += 1
     print("dungeons", stats["files"], "cenas", stats["scenes"], "falas", stats["lines"], "retratos", n, "de", len(used), "faltam tex", sorted(set(miss)), "sem texto", len(stats["missing"]))
 main()
+with open(os.path.join(OUT, "index.txt"), "w", encoding="utf-8", newline="\n") as f: f.write("".join(n + "\n" for n in sorted(os.listdir(OUT)) if n.endswith(".txt") and n != "index.txt"))

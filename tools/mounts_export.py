@@ -6,6 +6,7 @@ mounts/  heli|bunker|bunkgun|relic .bin/.tex + <nome>_<acao>.bin (GCM1/GCT1/GCA2
          bars.txt + bar_*.tex (barras), fx.txt (particulas), dmgobj.txt (objetos de ataque que faltavam), snd.txt (id arquivo)
 gobj/    base<n>.tex (base de trampolim 0, teleporte 1, portal 2+), arrow<n>.tex, rail_*.tex, fx.txt, bases.txt (modo do jogo -> base)
 ROT      'GCR1' u32 nf, u32 nb, f32 fps; por quadro: f32 altura da raiz, nb x 9 f32 (rotacao local ja transposta, linha a linha)"""
+import subprocess, sys
 import os, re, shutil, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.argv = sys.argv[:1]
@@ -15,7 +16,7 @@ PE = D.PE; ROOT = C.ROOT; TMP = os.path.join(ROOT, "extracted", "_mounts"); MO =
 GAME = os.path.join(ROOT, "build", "game"); PX = 320.0
 def grab(kom, pat, sub):
     d = os.path.join(TMP, sub)
-    os.system('python -I "%s" "%s" --only "%s" --out "%s" > %s' % (os.path.join(ROOT, "tools", "kom_extract.py"), os.path.join(ROOT, "game_data", kom), pat, d, os.devnull)); return d
+    subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'kom_extract.py'), os.path.join(ROOT, 'game_data', kom), '--only', pat, '--out', d], stdout=subprocess.DEVNULL); return d
 def tex(src, dst, mw=256): return C.write_tex(Image.open(src), dst, mw)
 def models():
     C.ALL_BONES = True; C.OUT = MO; C.MAXDIFF = 99

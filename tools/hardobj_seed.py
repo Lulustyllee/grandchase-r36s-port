@@ -20,3 +20,5 @@ have={l.rstrip('\n') for l in open('converted/fx/dmgfx.txt',encoding='utf-8')}; 
 open('build/ag_hard/hardfx.txt','w',newline='\n').write('\n'.join(fx)+'\n')
 open('build/ag_hard/data/fx/dmgobj.txt','w',newline='\n',encoding='utf-8').write(open('converted/fx/dmgobj.txt',encoding='utf-8').read()+'\n'.join(new)+'\n')
 print('novos objetos',len(add),'linhas fx novas',len(fx),'sem id',miss); print(' '.join(a[3:] for a in add))
+import shutil; H='converted/fx_hard'; shutil.copytree('build/ag_hard/out/fx',H,dirs_exist_ok=True); os.makedirs(H+'/mesh',exist_ok=True)   # lido por jin4_stance.py e hardobj_apply.py
+for f in('hardobj.txt','hardfx.txt'): shutil.copy2('build/ag_hard/'+f,H)

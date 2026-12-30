@@ -17,3 +17,8 @@ build/
 *.ppm
 *.log
 __pycache__/
+jogo/
+programa/data/
+programa/dist/
+programa/build/
+*.spec

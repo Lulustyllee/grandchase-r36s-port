@@ -2,6 +2,7 @@
 """Pecas de sistema da fase -> converted/hudx e converted/fx/sysfx.txt (tudo lido dos arquivos do usuario).
 rank/combo/DOUBLE/GET!!, balao '!', poeira do dash, portal (footstage + Portal_Zone*), moedas, caixas e cartas de drop.
 Uso: python tools/sysfx_export.py"""
+import subprocess, sys
 import math, os, sys, struct
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import convert as C, particles_export as P, kom_extract as K
@@ -9,7 +10,7 @@ from PIL import Image
 OUT = os.path.join(C.ROOT, "converted", "hudx"); TMP = os.path.join(C.ROOT, "extracted", "_sysfx")
 def grab(kom, pat):
     d = os.path.join(TMP, os.path.basename(kom)[:-4])
-    os.system('python "%s" "%s" --only "%s" --out "%s" > %s' % (os.path.join(C.ROOT, "tools", "kom_extract.py"), os.path.join(C.ROOT, "game_data", kom), pat, d, os.devnull)); return d
+    subprocess.run([sys.executable, os.path.join(C.ROOT, 'tools', 'kom_extract.py'), os.path.join(C.ROOT, 'game_data', kom), '--only', pat, '--out', d], stdout=subprocess.DEVNULL); return d
 SEQ = ["Portal_Zone%02d" % i for i in range(1, 7)] + ["Portal_Zone_Effect01", "Portal_Zone_Effect02", "Goblin_Shock_01", "Goblin_Shock_02", "Ppazik", "Dice_Item_Get_01",
        "Get_GP_Effect_01", "Get_GP_Effect_02", "Dash_Dust_01", "arrow_right01", "arrow_left01", "arrow_up01", "arrow_down01", "cursor04", "P001", "P002", "smog"]
 TILT = {"Portal_Zone01": 0.174, "Portal_Zone02": 0.766}       # rotate X do original: achata o quad (cos)

@@ -20,11 +20,17 @@ struct TileMenu : Screen {   // base: botoes quadrados com a arte do jogo; go "-
     void tiles() {
         g.draw([&](int i, float x, float y, bool on) {
             auto& q = v[i]; float X = x + 4, Y = y + 2, s = 82, cx = X + s / 2, cy = Y + 29; bool off = !strcmp(q.go, "-"); std::string t = q.tile;
-            if (!t.empty() && t[0] != '*') img(art("tile_" + t), X, Y, s, s, off ? 0.45f : 1);
+            if (!t.empty() && t[0] != '*' && img(art("tile_" + t), X, Y, s, s, off ? 0.45f : 1)) {}
+            else if (!t.empty() && t[0] != '*') {   // sem a arte recortada do video: botao com o nome
+                static const std::map<std::string, const char*> NM = {{"armazem", "Armazém"}, {"missao", "Missão"}, {"correio", "Correio"}, {"evento", "Evento"}, {"comprados", "Itens\nComprados"}, {"recompensa", "Sistema de\nRecompensa"},
+                    {"mensagem", "Mensagem"}, {"herois", "Coleção\nde Heróis"}, {"guilda", "Guilda"}, {"plaza", "Plaza"}, {"atendimento", "Serviço de\nAtendimento"}, {"cupons", "Caixa de\nCupons"}, {"personagem", "Selecionar\nPersonagem"}, {"servidor", "Selecionar\nServidor"},
+                    {"twitch", "Drops da\nTwitch"}, {"discord", "Discord"}, {"expressao", "Expressão"}, {"predefinicao", "Predefinição"}, {"planejador", "Aventura\nPlanejador"}, {"atalhos", "Configurar\nAtalhos"}, {"opcao", "Opções"}, {"fechar", "Fechar"}};
+                auto f = NM.find(t); std::string n = f == NM.end() ? t : f->second; size_t k = n.find('\n'); bool two = k != std::string::npos; Col c = off ? DIM : hx(0xe6ecfa);
+                panel(X, Y, s, s, TILE); text(n.substr(0, k), cx, Y + (two ? 25 : 33), 14, c, 1, s - 6); if (two) text(n.substr(k + 1), cx, Y + 42, 14, c, 1, s - 6); }
             else {
                 panel(X, Y, s, s, TILE); std::string n = q.name; size_t k = n.find('\n'); bool two = k != std::string::npos;
                 if (t == "*play") for (int j = 0; j < 30; j++) box(cx - 11, cy - 15 + j, 26 * (1 - fabsf(j - 14.5f) / 15), 1, hx(0x3fd0c8));
-                else if (t == "*mapa") imgFit(art("brasao"), cx - 22, cy - 22, 44, 44);
+                else if (t == "*mapa") { if (!imgFit(art("brasao"), cx - 22, cy - 22, 44, 44)) spr("worldmenu", 1, 276, 78, 78, cx - 20, cy - 20, 40, 40); }
                 else if (t == "*casa") { static Tex q = loadTex(gRoot + "/agit/ui/azit_text.tex"); if (q.id) quadUV(q.id, cx - 37, H - cy - 14, 74, 27, 220 / 512.f, 356 / 512.f, 98 / 512.f, 36 / 512.f); }   // [agit]
                 else if (t.rfind("*card", 0) == 0 || t.rfind("*title", 0) == 0) imgFit(art(t.substr(1)), cx - 22, cy - 22, 44, 44);
                 else if (int id = itemLike(t.substr(1))) icon(id, cx - 21, cy - 21, 42);
@@ -134,7 +140,7 @@ struct Runes : Screen {
         return ""; }
     static void cell(const gcsys::Rune& r, float x, float y, float z) {
         int gr = std::max(0, std::min(3, r.grade)), sl = std::max(0, std::min(4, r.slot)); static const int nv[] = {4, 4, 4, 2, 4}; float q = z * 0.8f;
-        panel(x, y, z, z, GR0 + gr); img(art("runa" + S_(sl) + "_" + S_(r.uid % nv[sl])), x + (z - q) / 2, y + z * 0.06f, q, q);
+        panel(x, y, z, z, GR0 + gr); if (!img(art("runa" + S_(sl) + "_" + S_(r.uid % nv[sl])), x + (z - q) / 2, y + z * 0.06f, q, q)) if (int id = TileMenu::itemLike("Runa")) icon(id, x + (z - q) / 2, y + z * 0.06f, q);
         box(x + 1, y + 1, 13, 10, hx(0x20222c), 0.55f); text("T" + S_(r.tier + 1), x + 2, y + 1, 10, hx(0xf0a020)); box(x + 1, y + z - 11, z - 2, 10, hx(0x20222c), 0.6f); text(val(r, -1, false), x + z / 2, y + z - 11, 10, hx(0xf0a020), 1);
         if (r.enchant) textO("+" + S_(r.enchant), x + z - 2, y + z - 22, 11, WHITE, 2); }
     void draw() override {
@@ -144,7 +150,7 @@ struct Runes : Screen {
         silverTabs(4, 3, 20, 49, 37, 18, ID_TAB + 30, [&](int i, float x, float y, Col k) { cat(LC[i][0], LC[i][1], x, y, 15, k); });
         silverTabs(8, 6, 311, 49, 32, 18, ID_TAB, [&](int i, float x, float y, Col k) { if (!i) text("Todos", x, y - 6, 12, k, 1); else cat(RC[i][0], RC[i][1], x, y, 15, k); }, 46);
         panel(16, 65, 291, 384, FRM); panel(310, 65, 317, 384, FRM); panel(19, 68, 285, 21, HDR); text(std::string(CHAR_NAME[uiVar["char"]]) + "  -  Runas equipadas", 26, 72, 12, WHITE); text("Nv." + S_(plLevel), 298, 72, 12, GOLD, 2);
-        img(art("runa_painel"), 19, 91, 285, 128);
+        if (!img(art("runa_painel"), 19, 91, 285, 128)) panel(19, 91, 285, 128, INSET);
         for (int i = 0; i < 5; i++) { float x = px(i), y = py(i); if (auto* r = worn(i)) cell(*r, x, y, 31); else { panel(x, y, 31, 31, NAVY); img(art("runa" + S_(i) + "_0"), x + 5, y + 5, 21, 21, 0.3f); } if (dial && ds == i) frame(x - 1, y - 1, 33, 33, hx(0xfff02a), 2); hot(x, y, 31, 31, ID_SUB + i); }
         panel(19, 222, 285, 18, HDR); text("Efeito de Atributo", 161, 225, 12, WHITE, 1); panel(19, 241, 285, 205, BODY); head("Status", 20, 242, 150, 18); text("Atributos de Runas", 298, 246, 11, hx(0xd5ddf0), 2);
         auto st = gSys.runeStats(); struct F { const char* n; float a, r; bool pc; } f[] = {{"Ataque Total", totalPower(), st.atk + 1.5f * st.def + st.hp, false}, {"Ataque", equipStat(&ItemDef::atk), st.atk, false}, {"Defesa", equipStat(&ItemDef::def), st.def, false}, {"HP", equipStat(&ItemDef::hp), st.hp, false}, {"Ataque Especial", -1, st.spAtk, false}, {"Defesa Especial", -1, st.spDef, false}, {"Chance de Crítico", -1, st.crit, true}, {"Dano Crítico", -1, st.critDmg, true}, {"Recuperação de HP", -1, st.hpRec, true}, {"Recuperação de MP", -1, st.mpRec, true}, {"Ganho de GP", -1, st.gpBonus, true}};

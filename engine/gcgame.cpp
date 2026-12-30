@@ -30,6 +30,7 @@
 #endif
 #define STB_TRUETYPE_IMPLEMENTATION
 #include "third_party/stb_truetype.h"
+#include "padmap.h"   // botoes de outros aparelhos na numeracao do R36S
 #include "ai_vm.h"
 #include "itemlock.h"   // [telas]
 #include "systems.h"
@@ -1879,8 +1880,7 @@ int main(int argc, char** argv) {
     SDL_GL_SetSwapInterval(1);
     SDL_GL_GetDrawableSize(win, &W, &H);
     fprintf(stderr, "GL: %s | %dx%d\n", glGetString(GL_RENDERER), W, H);
-    for (int i = 0; i < SDL_NumJoysticks(); i++) { SDL_Joystick* j = SDL_JoystickOpen(i);
-        if (j) fprintf(stderr, "joystick %d: %s botoes=%d eixos=%d hats=%d\n", i, SDL_JoystickName(j), SDL_JoystickNumButtons(j), SDL_JoystickNumAxes(j), SDL_JoystickNumHats(j)); }
+    for (int i = 0; i < SDL_NumJoysticks(); i++) pad::add(i);
 
     { GLint mu = 0; glGetIntegerv(GL_MAX_VERTEX_UNIFORM_VECTORS, &mu); int nbs = mu >= MAX_BONES * 3 + 18 ? MAX_BONES : mu >= 64 * 3 + 18 ? 64 : 0; if (nbs) { size_t q = VS_SKIN.find("uBones[96]"); VS_SKIN.replace(q, 10, "uBones[" + std::to_string(nbs * 3) + "]"); } fprintf(stderr, "uniforms de vertice: %d\n", mu); }
     pSkin = program(VS_SKIN.c_str(), FS_SKIN); sLight = glGetUniformLocation(pSkin, "uLight"); GLint sSh = glGetUniformLocation(pSkin, "uSh"), sLt = glGetUniformLocation(pSkin, "uLt"); sEdge = glGetUniformLocation(pSkin, "uEdge"); pFlat = program(VS_FLAT, FS); pTrail = program(VS_TRAIL, FS_TRAIL);
@@ -2069,7 +2069,7 @@ int main(int argc, char** argv) {
         for (auto* T : S.types) delete T;   // libera tipos do estagio anterior (texturas ficam no cache)
         S.types.clear();
         gNowStage = order[idx].substr(std::min(order[idx].size(), root.size() + 8)); if (!mgame::enter(S, order[idx])) loadStage(S, order[idx]); if (modes::run.inf()) { dungeonExp = 0; dungeonLv = modes::run.q->lv; } if (modes::run.c) { dungeonLv = modes::run.c->lv; if (!S.types.empty()) dungeonExp = S.types[0]->exp * modes::run.c->exp; }   // [modos]
-        mnt::root = root; mnt::clear(stageNo(order[idx], idx)); gob::enter(root, order[idx]); gob::clearThings(); /* [montaria] */ trgNext = -1; trgWinT = -1; trgFreeze = false; gHaz.clear(); TR.load(order[idx] + "/triggers.txt"); trgDead.clear(); trgSlots.clear();
+        mnt::root = root; mnt::clear(stageNo(order[idx], idx)); gob::enter(root, order[idx]); gob::clearThings(); /* [montaria] */ trgNext = -1; trgWinT = -1; trgFreeze = false; gHaz.clear(); if (idx == 0) TR.newRun(); TR.load(order[idx] + "/triggers.txt"); trgDead.clear(); trgSlots.clear();
         dlg::loadRoom(order[idx] + "/clima.txt"); wth::loadRoom(order[idx] + "/clima.txt"); uiInst.clear(); uiParts.clear();   // [clima]
         for (auto& T : TR.trigs) for (auto* L : {&T.ev, &T.act}) for (auto& e : *L) if (e.k == trg::A_MON) { trgSlots.insert(e.i(0)); bool hit = false; for (auto* V : {&S.mobs, &S.pending}) for (auto& m : *V) if (!hit && m.slot < 0 && fabsf(m.x - e.f(5)) < 2 && fabsf(m.y - e.f(6)) < 2) { m.slot = e.i(0); hit = true; } }
          trgAuto = TR.autoNext(); trgHasWin = false; { bool own = false; for (auto& T : TR.trigs) { for (auto& a : T.act) if (a.k == trg::A_WIN) trgHasWin = true; for (auto* L : {&T.ev, &T.act}) for (auto& e : *L) if ((e.k == trg::A_OBJ && e.i(2) == 2) || (e.k == trg::A_GATE && e.i(2, 1) == 1 && e.i(1) == 1)) own = true; }
@@ -2667,7 +2667,7 @@ int main(int argc, char** argv) {
             int w = 1 << 30; for (auto& m : S.pending) w = std::min(w, m.wave);
             for (auto it = S.pending.begin(); it != S.pending.end();) if (it->wave == w) { S.mobs.push_back(*it); it = S.pending.erase(it); aliveCount++; } else ++it; }
         if (testHold) { static float nx = 0; if (t >= nx) { nx = t + 1; printf("hold t=%.0f x=%.0f\n", t, P.x); } }
-        const bool lastRoom = stageIdx + 1 >= (int)order.size();
+        const bool lastRoom = stageIdx + 1 >= (int)order.size() || trgHasWin;   // sala com gatilho de vitoria encerra a fase mesmo sem ser a ultima da lista (chefe sorteado, volta de sala)
         if (lastRoom && !gBossCam) {   // chefe caiu: a camera fecha nele por 3 s, com o jogo a 75%
             const Ent* bd = nullptr; bool ba = false; for (auto& m : S.mobs) if (m.boss) { if (m.dead) bd = &m; else ba = true; } for (auto& m : S.pending) if (m.boss) ba = true;
             if (bd && !ba && P.state != S_DIE) { gBossCam = true; gCam.bossDeath(bd->x, bd->y); } }
@@ -2707,15 +2707,15 @@ int main(int argc, char** argv) {
         nearGate = !noGate && cleared && !victory && P.state != S_DIE && P.ground && fabsf(P.x - gx) < 60 && fabsf(P.y - gy) < 40;
         static float portalT = -1;   // entrar no portal: 69 quadros parado e protegido, depois troca de sala
         if (nearGate && enterReq && portalT < 0) { portalT = 69 / 55.f; enterReq = false; sfx("portal_in", "portal"); }   // [drops]
-        bool gateGo = false; if (portalT >= 0) { if (P.state == S_DIE || !cleared) portalT = -1; else { P.vx = 0; P.invul = fmaxf(P.invul, 0.2f); if (P.state != S_IDLE) setState(P, S_IDLE, A_IDLE); if (pm.has(A_PORTAL)) { P.anim = A_PORTAL; P.animT = 69 / 55.f - portalT; } if ((portalT -= dt) <= 0) { portalT = -1; gateGo = true; } } }
+        bool gateGo = false; if (portalT >= 0) { if (P.state == S_DIE || !cleared || gMove.busy()) portalT = -1; /* apertar de novo durante a troca pulava a sala seguinte */ else { P.vx = 0; P.invul = fmaxf(P.invul, 0.2f); if (P.state != S_IDLE) setState(P, S_IDLE, A_IDLE); if (pm.has(A_PORTAL)) { P.anim = A_PORTAL; P.animT = 69 / 55.f - portalT; } if ((portalT -= dt) <= 0) { portalT = -1; gateGo = true; } } }
         int goTo = -1; if (trgNext >= 0 && !victory) { char suf[16]; snprintf(suf, sizeof suf, "_%02d", trgNext); for (int q = 0; q < (int)order.size(); q++) { const std::string& o = order[q]; if (o.size() > 3 && o.compare(o.size() - strlen(suf), strlen(suf), suf) == 0) goTo = q; } fprintf(stderr, "gatilho: proxima sala %d -> %d\n", trgNext, goTo); trgNext = -1; if (goTo < 0 && !lastRoom) goTo = stageIdx + 1; }
         // [ritmo] troca de sala: 1 s com a tela escurecendo, protegido e parado; depois clareia ja na sala nova
-        const bool winNow = autoEnd && !victory && goTo < 0 && !(stageIdx + 1 < (int)order.size() && trgWinT < 0), wasMove = gMove.busy();
+        const bool winNow = autoEnd && !victory && goTo < 0 && (lastRoom || trgWinT >= 0), wasMove = gMove.busy();
         if (!victory && !winNow && (gateGo || autoEnd || goTo >= 0)) { gMove.start(goTo >= 0 ? goTo : stageIdx + 1); if (!wasMove) fprintf(stderr, "troca de sala em %.2f -> %d\n", t, gMove.to); gateGo = false; goTo = -1; }
         if (gMove.busy() || gMove.in > 0) { P.vx = gMove.busy() ? 0 : P.vx; if (gMove.busy()) P.invul = fmaxf(P.invul, 0.2f); if (P.state == S_DIE) gMove.cancel(); int go = gMove.step(dt); if (go >= 0) { goTo = go; fprintf(stderr, "sala nova em %.2f\n", t); } }
         if (gateGo || (autoEnd && winNow) || goTo >= 0) { enterReq = false; if (getenv("GCTEST_CLEAR")) { printf("saiu sala %d/%d em %.1f por %s\n", stageIdx + 1, (int)order.size(), t, goTo >= 0 || trgWinT >= 0 ? "gatilho" : gateGo ? "portal" : "espera"); fflush(stdout); } /* [drops] o som do portal sai ao entrar nele */
             if (goTo >= 0) { stageIdx = goTo; enterStage(stageIdx, false); }
-            else if (stageIdx + 1 < (int)order.size() && trgWinT < 0) { stageIdx++; enterStage(stageIdx, false); }
+            else if (!lastRoom && trgWinT < 0) { stageIdx++; enterStage(stageIdx, false); }
             else if (!victory) { victory = 1; sfx("stage_clear");
                 { std::string k = order[0].substr(order[0].find_last_of('/') + 1); size_t u = k.find_last_of('_'); if (u != std::string::npos) k = k.substr(0, u); k += ":" + std::to_string(uiVar["diff"]);
                   gRes.time = std::max(1, (int)(SDL_GetTicks() / 1000.f - dungeonT0)); gRes.diff = uiVar["diff"]; float dr = gDmgIn / fmaxf(1, playerHpMax); gRes.rank = gRank.grade(); (void)dr; score = (long)gRank.s; dungeonExp *= 1 + rank::expBonus(gRes.rank) / 100.f;   // [ritmo]

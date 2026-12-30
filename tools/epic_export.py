@@ -7,7 +7,7 @@ while not os.path.isdir(os.path.join(P,'tools')): P=os.path.dirname(P)
 sys.path.insert(0,os.path.join(P,'tools')); sys.stdout.reconfigure(encoding='utf-8')
 import _br, items_export as X, sys_icons_export as SI
 from PIL import Image
-ap=argparse.ArgumentParser(); ap.add_argument('--out',default=os.path.join(H,'game/epic')); O=ap.parse_args().out; os.makedirs(O,exist_ok=True)
+ap=argparse.ArgumentParser(); ap.add_argument('--out',default=os.path.join(P,'build/game/epic')); O=ap.parse_args().out; os.makedirs(O,exist_ok=True)
 BR=_br.items(); T=X.lua_comment_table()
 raw=open(os.path.join(P,'extracted/script/ItemTable.lua'),'rb').read().decode('cp949','replace')
 GR={int(a):int(b) for a,b in re.findall(r'\{\s*(\d+),\s*(-?\d+),',raw)}
@@ -69,4 +69,4 @@ used|=set(F['asas'].values())
 for i in sorted(used):
     if i in GR and GR[i]>0: S.append('grade %d %d'%(i,GR[i]))
 open(os.path.join(O,'shop.txt'),'w',encoding='utf-8',newline='\n').write('\n'.join(S)+'\n'); print(len(rows),'itens',len(cells),'icones')
-im.save(os.path.join(H,'v/epic_icons.png'))
+if os.path.isdir(os.path.join(H,'v')): im.save(os.path.join(H,'v/epic_icons.png'))

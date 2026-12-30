@@ -1,48 +1,50 @@
 # Como montar o jogo
 
-São duas etapas: converter os arquivos da **sua** cópia do GrandChase Classic e compilar o motor.
-
-> **Leia antes:** a conversão ainda não é um comando único. São vários scripts, feitos conforme o port crescia, e nem todos
-> foram rodados do zero em outro computador. Quem conhece Python consegue seguir; quem só quer jogar ainda não.
+O caminho mais simples é o Preparador, na [página principal](../README.md#como-instalar). Este guia é para quem quer fazer à
+mão, mudar o código ou jogar no Windows.
 
 ## 1. Programas
 
-- Python 3 com `pillow`, `numpy` e `lupa`: `pip install pillow numpy lupa`
+- [Python 3](https://www.python.org/downloads/) com três bibliotecas: `pip install pillow numpy lupa`
 - [Zig](https://ziglang.org/download/), usado como compilador C++ para Windows e R36S. Deixe `zig` no PATH ou indique o
   caminho na variável `ZIG`
 - Git Bash, no Windows, para os arquivos `.sh`
-- SDL2 2.30.9 para MinGW em `build/dl/SDL2-2.30.9` (versão de Windows)
 - Para o R36S, `build/sysroot` com os cabeçalhos e as bibliotecas arm64 da SDL2 e da GLESv2
 
 ## 2. Arquivos do jogo
 
-As ferramentas foram feitas para a versão de **19/07/2022**. Com o GrandChase Classic na sua conta, abra o console da Steam
-(`steam://open/console`) e baixe essa versão:
+Baixe a versão de **19/07/2022** pelo console da Steam, como na página principal. Depois ligue a pasta ao projeto, no Prompt de
+Comando aberto na raiz dele:
 
 ```
-download_depot 985810 985811 8222192023058938550
+mklink /J game_data "C:\Program Files (x86)\Steam\steamapps\content\app_985810\depot_985811"
 ```
 
-Depois crie, na raiz deste projeto, um link ou uma cópia chamada `game_data` apontando para
-`steamapps/content/app_985810/depot_985811`.
-
-**Não publique nada do que sair daí:** `game_data`, `extracted`, `converted` e `ports` já estão no `.gitignore`.
+Isso cria só um atalho. Os conversores leem esses arquivos e não os alteram.
 
 ## 3. Converter
 
-1. `tools/kom_extract.py` abre os pacotes `.kom` e grava em `extracted/`. O começo de `tools/convert.py` lista os primeiros.
-2. `sh tools/regen.sh` refaz personagens, formas, golpes, movimentos, partículas e efeitos.
-3. Cada parte restante tem o seu `tools/*_export.py`: fases (`stages_export`), telas (`ui_export`, `ui2_export`), itens,
-   sons, missões, mascotes e outros. O uso está no começo de cada arquivo, e os formatos em
-   [formatos.md](formatos.md).
+```
+python tools/extrair.py
+python tools/converter.py
+```
 
-O resultado fica em `converted/`, que é a pasta que o jogo lê. Alguns retratos de menus foram recortados à mão e não têm
-script: sem eles, a tela abre com o espaço vazio.
+O primeiro abre os pacotes `.kom` em `extracted/`. O segundo roda todos os conversores na ordem certa e monta `jogo/`, a pasta
+que o motor lê. Reserve 16 GB.
+
+- **Parou no meio?** `python tools/converter.py --continuar` pula o que já terminou.
+- **Um passo falhou?** O resumo do fim diz qual, e a mensagem completa está em `build/logs/`. Para refazer só ele:
+  `python tools/converter.py --so NOME`.
+- **Mudou um conversor?** `--de NOME` refaz dali em diante, e `--lista` mostra a ordem.
+
+Os formatos estão em [formatos.md](formatos.md).
+
+**Não publique nada do que sair daí:** `game_data`, `extracted`, `converted`, `build` e `jogo` já estão no `.gitignore`.
 
 ## 4. Compilar
 
 ```sh
-sh engine/build_win.sh           # Windows: gera GrandChase.exe
+sh engine/build_win.sh           # Windows: gera GrandChase.exe e baixa a SDL2 na primeira vez
 sh engine/build.sh aarch64       # R36S: gera build/gcgame
 ```
 
@@ -50,9 +52,16 @@ O jogo inteiro é um único arquivo de compilação, `engine/gcgame.cpp`, que in
 
 ## 5. Rodar
 
-- **Windows:** `GrandChase.exe <pasta convertida>`
+- **Windows:** `GrandChase.exe jogo`
 - **R36S:** coloque `packaging/GrandChase.sh` em `roms/ports` e, ao lado, uma pasta `gcgame` com o executável `gcgame` e o
-  conteúdo de `converted/`
+  conteúdo de `jogo/`
+
+## 6. Gerar o Preparador
+
+A pasta [`programa/`](../programa) tem a janela e o empacotamento. O começo de `build_data.py` mostra o que ele pede: a cópia da
+Steam, o executável do R36S, o
+[Python embutido](https://www.python.org/downloads/windows/) com as três bibliotecas em `Lib/site-packages` e uma conversão
+completa, usada como lista de conferência. Depois, `python build.py` gera o `.exe` com o PyInstaller.
 
 ## Testes sem janela
 

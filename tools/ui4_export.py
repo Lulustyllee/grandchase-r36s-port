@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Arte recortada do video do usuario para runas, mascote e botao Missao de Evento -> ui2/*.tex. Quadros em build/ref/m3 (ffmpeg)."""
-import struct, subprocess, numpy as np
+import os, sys, struct, subprocess, numpy as np
 from PIL import Image, ImageDraw
 V='Gravando 2026-12-22 084051.mp4'
 def fr(t):
@@ -10,6 +10,10 @@ def tex(n,im):
     im=im.convert('RGBA')
     for d in('converted','build/game'):
         with open(f'{d}/ui2/{n}.tex','wb') as f: f.write(b'GCT1'+struct.pack('<HHI',im.width,im.height,0)+im.tobytes())
+# fundo da mascote: losangos lilas
+w,h=283,190; y,x=np.mgrid[0:h,0:w]; q=((np.floor((x+y)/28)+np.floor((x-y)/28))%2)[...,None]; g=(1-y/h*0.18)[...,None]
+tex('pet_fundo',Image.fromarray((np.where(q>0,np.array([176,140,222]),np.array([160,122,210]))*g).astype(np.uint8)))
+if not os.path.exists(V): print('sem o video do autor: runas e botao de evento ficam de fora'); sys.exit()
 # mediana de varios quadros: some com os flocos de neve
 A=Image.fromarray(np.median(np.stack([fr(t) for t in (523.8,524.0,524.2,524.4,524.6,524.8,525.0)]),0).astype(np.uint8))
 G=Image.fromarray(fr(525)); HEX=[(-57,0),(-29,-51),(29,-51),(57,0),(29,51),(-29,51)]; DIA=[(-63,0),(0,-63),(63,0),(0,63)]
@@ -25,9 +29,6 @@ tex('runa_painel',A.crop((44,172,764,494)))
 # espaco vazio da runa de habilidade
 E=Image.fromarray(np.median(np.stack([fr(t) for t in (262,262.5,263,263.5,264,264.5)]),0).astype(np.uint8)); cx,cy,r=1366,125,33
 im=E.crop((cx-r,cy-r,cx+r,cy+r)).convert('RGBA'); a=Image.new('L',(r*16,r*16),0); ImageDraw.Draw(a).ellipse((4,4,r*16-4,r*16-4),fill=255); im.putalpha(a.resize(im.size,Image.LANCZOS)); tex('bt_evento',im)
-# fundo da mascote: losangos lilas
-w,h=283,190; y,x=np.mgrid[0:h,0:w]; q=((np.floor((x+y)/28)+np.floor((x-y)/28))%2)[...,None]; g=(1-y/h*0.18)[...,None]
-tex('pet_fundo',Image.fromarray((np.where(q>0,np.array([176,140,222]),np.array([160,122,210]))*g).astype(np.uint8)))
 s=Image.new('RGB',(68*5,68*4),(90,90,140))
 for a in range(5):
     for b in range(4):

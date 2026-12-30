@@ -24,11 +24,13 @@ def read_tex(path):
 def cell(path):
     try: return Image.open(path).convert('RGBA').resize((PX, PX), Image.LANCZOS)
     except Exception: return None
-def _sheet(d, rel, append_to):
-    """folha onde anexar: cash_icons.tex (cash) ou <dir>/icons_fix.tex (criada se nao existir)."""
+def _sheet(d, rel, append_to, lines):
+    """folha onde anexar: cash_icons.tex (cash) ou <dir>/icons_fix.tex (criada se nao existir).
+    So conta o que a lista ainda usa: se a lista foi refeita ou o passo parou no meio, as celulas antigas saem em vez de acumular."""
     fn = append_to or 'icons_fix.tex'; path = os.path.join(d, os.path.dirname(rel), fn)
     base = read_tex(path) if os.path.exists(path) else Image.new('RGBA', (1000, 0), (0, 0, 0, 0))
-    return fn, path, base
+    used = max([int(m.group(1)) + PX for l in lines for m in [re.search(r' icon=%s u=\d+ v=(\d+) ' % re.escape(fn), l)] if m] + [0])
+    return fn, path, base.crop((0, 0, base.width, used)) if used < base.height else base
 def _commit(path, base, cells):
     rows = (len(cells) + 24) // 25; first = (base.height // PX) * 25
     out = Image.new('RGBA', (1000, base.height + rows * PX), (0, 0, 0, 0)); out.paste(base, (0, 0))
@@ -38,7 +40,7 @@ def fix_list(d, rel, key, append_to=None, prune=False, repoint=False):
     fn = os.path.join(d, rel)
     if not os.path.exists(fn): return 0, []
     L = open(fn, encoding='utf-8').read().split('\n'); cells = []; miss = []; done = {}; dead = set()
-    tname, tpath, base = _sheet(d, rel, append_to); first = (base.height // PX) * 25
+    tname, tpath, base = _sheet(d, rel, append_to, L); first = (base.height // PX) * 25
     for n, l in enumerate(L):
         if not l.startswith(key + ' '): continue
         i = int(l.split()[1]); r = R.find(i)
@@ -124,7 +126,7 @@ def add_pets(d):
     for rel in ('items/items.txt', 'sysitems/items.txt', 'coordi/cash_items.txt'):
         q = os.path.join(d, rel)
         if os.path.exists(q): have |= {int(m) for m in re.findall(r'(?m)^(?:item|cash) (\d+) ', open(q, encoding='utf-8').read())}
-    tname, tpath, base = _sheet(d, 'items/items.txt', None); first = (base.height // PX) * 25; cells = []; add = []
+    tname, tpath, base = _sheet(d, 'items/items.txt', None, txt.split('\n')); first = (base.height // PX) * 25; cells = []; add = []
     import model_thumb as MT
     for l in open(pf, encoding='utf-8'):
         m = re.match(r'pet (\d+) name=(\S+) item=(\d+)', l)

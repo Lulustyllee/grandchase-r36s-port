@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Numeros de dano (damage_num_particle.KTP), seta do portal (PotalArrow) -> converted/hudx/*.tex. Sombra e triangulo sao gerados.
 Pre-req: extracted/dmgnum e extracted/hudx (kom_extract)."""
-import os, struct, math
+import io, os, struct, math, sys
 from PIL import Image, ImageDraw
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); O = R + '/converted/hudx'; os.makedirs(O, exist_ok=True)
 def save(im, n):
@@ -19,3 +19,5 @@ for y in range(32):
         d = math.hypot((x - 31.5) / 32, (y - 15.5) / 16); px[x, y] = (0, 0, 0, int(140 * max(0, min(1, (1 - d) * 2.5))))
 save(S, 'shadow')
 M = Image.new('RGBA', (128, 128)); ImageDraw.Draw(M).polygon([(8, 20), (120, 20), (64, 116)], fill=(235, 20, 20, 255), outline=(90, 0, 0, 255)); save(M.resize((32, 32), Image.LANCZOS), 'mark')
+sys.path.insert(0, R + '/tools'); import depot
+save(Image.open(io.BytesIO(depot.get('ui_game_over.dds'))).convert('RGBA').crop((0, 106, 256, 152)), 'gameover')

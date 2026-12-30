@@ -13,10 +13,10 @@ def src(n):   # KOMs ja extraidos ficam em build/ag2_agit/ex; em outra maquina, 
     if os.path.isdir(p): return p
     p = os.path.join(TMP, "ex", n)
     if not os.path.isdir(p):
-        w = {"azit": ["Stage/azit/azit.kom", "Stage/azit.kom"], "AgitMap": ["Texture/AgitMap.kom"], "AgitObject": ["Texture/AgitObject.kom"], "AzitCommonData": ["ResSet/AzitCommonData.kom"], "ui": ["Texture/ui_agit.kom"]}[n]
+        w = {"azit": ["Stage/Fan_Map/azit.kom", "Stage/azit/azit.kom", "Stage/azit.kom"], "AgitMap": ["Texture/AgitMap.kom"], "AgitObject": ["Texture/AgitObject.kom"], "AzitCommonData": ["ResSet/AzitCommonData.kom"], "ui": ["Texture/ui3.kom"]}[n]
         for k in w:
             k = os.path.join(ROOT, "game_data", k)
-            if os.path.exists(k): K.extract(k, p, decrypt=(n == "azit"))
+            if os.path.exists(k): K.extract(k, p, only=r"^azit_(0|text)" if n == "ui" else None, decrypt=(n == "azit"))
     return p
 def out(*a):
     p = os.path.join(SRC, *a); os.makedirs(os.path.dirname(p), exist_ok=True); return p
@@ -48,12 +48,8 @@ def data():
     # objetos
     od = src("AgitObject"); of = {f.lower(): f for f in os.listdir(od)}
     for f in of.values(): tex(os.path.join(od, f), out("obj", os.path.splitext(f)[0].lower() + ".tex"))
-    nm, ds = strs("string/.str_ItemName@br.json"), strs("string/.str_ItemDesc@br.json"); pt = {}
-    p = os.path.join(ROOT, "build", "ag2_agit", "names.txt")
-    if os.path.exists(p):
-        for ln in open(p, encoding="utf-8"):
-            q = [w.strip() for w in ln.split("|")]; m = re.match(r"(\d{6})\s*(.*)", q[0])
-            if m and len(q) >= 2: pt[int(m[1])] = (clean(q[1]), clean(q[2]) if len(q) > 2 else "", "Cash" in m[2])
+    nm, ds = strs("string/.str_ItemName@br.json"), strs("string/.str_ItemDesc@br.json")
+    CASH = {606440, 606450, 606460, 606470, 606480, 606490, 606500, 606510, 606520, 606530, 606540, 606550, 606560, 606570, 606580, 667900, 667910}   # vendidos por VP
     B = lambda s: s.strip("{}").split("},{") if s.strip("{}") else []
     ob = ["# o id layer contact stack only sit lie cash w h ntex ; c x y flag ; p <quadro> fx x y ; f fx x y ; s tex x y w h ; n nome ; d descricao. Textura: 20 px por tile"]
     for ln in open(os.path.join(SRC, "objects.txt"), encoding="utf-8"):
@@ -64,7 +60,7 @@ def data():
             m = re.search(r"\b%s=(\{.*?\})(?=,[A-Z]\w*=|\}$)" % k, ln.strip()); return [[v for v in w.split(",") if v] for w in B(m[1])] if m else []
         tx_ = [w for w in re.search(r"Texture=\{([^}]*)\}", ln)[1].split(",") if w]
         if not tx_ or tx_[0].lower() not in of: continue
-        im = Image.open(os.path.join(od, of[tx_[0].lower()])); n = pt.get(i, (str(i), "", False))
+        im = Image.open(os.path.join(od, of[tx_[0].lower()])); n = (txt(nm, i) or str(i), txt(ds, i), i in CASH)
         ob.append("o %d %d %d %d %d %d %d %d %d %d %d" % (i, g("LayerNum"), g("Contact"), g("CanStack"), g("OnlyTop"), g("EnableSitDown"), g("EnableLie"), n[2], im.width, im.height, len(tx_)))
         for q in range(len(tx_)): ob.append("t %s.tex" % os.path.splitext(tx_[q])[0].lower())
         ob += ["c %s %s %s" % (a, b, c) for a, b, c in lst("FootHoldData")]; ob += ["p " + " ".join(w) for w in lst("FlowerPotParticle")]; ob += ["f " + " ".join(w) for w in lst("ObjectParticle")]

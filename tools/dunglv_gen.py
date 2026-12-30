@@ -1,6 +1,6 @@
 # gera game/stages/_mon/dunglv.txt: "gcid nivel nivel ..." = niveis dos monstros que nascem em cada dungeon (linhas spawn dos stage.txt)
 import os,re,glob
-R=os.path.dirname(os.path.abspath(__file__))+'/game/stages/'
+R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/build/game/stages/'
 out={}
 for l in open(R+'dungeons.txt',encoding='utf-8'):
     p=l.split()

@@ -822,7 +822,6 @@ if __name__ == '__main__':
     make_play_blank()
     make_loading(6)
     make_tex('ui_option')
-    build()
     CN = {'serdin': 'Serdin', 'kanavan': 'Kanavan', 'silverland': 'Silver Land', 'ellia': 'Ellia', 'xenia': 'Xenia',
           'alcubra': 'Alcubra', 'archimedia': 'Archimedia', 'frost': 'Ile de Frost', 'trivia': 'Trivia'}
     L = ['# lista de dungeons do mapa-mundi (gerado por tools/ui_flow.py). CN <tela> <continente>; DG <id> <tela_continente> <botao> <nome...>',
@@ -834,6 +833,7 @@ if __name__ == '__main__':
             if m2 == mm:
                 L.append('DG %s mapa_%s d%02d %s' % (did, cn, i, BRN.get(did, nm)))
     open(os.path.join(OUT, 'dungeon_list.txt'), 'w', encoding='utf-8', newline='\n').write('\n'.join(L) + '\n')
+    build()   # depois da lista acima: emit_runtime le dungeon_list.txt para desenhar o nome de cada fase
     import glob, shutil
     os.makedirs(os.path.join(OUT, 'previews'), exist_ok=True)
     for f in glob.glob(os.path.join(OUT, 'flow_preview_*.png')):

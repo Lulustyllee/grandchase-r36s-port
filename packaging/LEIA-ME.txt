@@ -1,0 +1,33 @@
+GRAND CHASE - port offline para um jogador
+
+INSTALAR (com o cartao no adaptador)
+1. Confira o espaco livre no cartao: sao 7 GB, porque o jogo tem 39 mil arquivos pequenos.
+2. Copie para a pasta de ports do cartao o "GrandChase.sh" e a pasta "gcgame":
+   - ArkOS, dArkOS, ROCKNIX, Knulli, Batocera: roms/ports (os dois juntos)
+   - muOS: o .sh em ROMS/Ports e a pasta "gcgame" em ports
+   Se o console usa dois cartoes, e no cartao dos jogos. A copia demora, por causa da quantidade de arquivos.
+3. Ejete o cartao pelo Windows antes de tirar do adaptador.
+4. No console, atualize a lista de jogos (ou reinicie) e abra em Ports.
+
+PRECISA DE
+- Aparelho ARM de 64 bits com OpenGL ES 2 e 1 GB de memoria.
+- PortMaster instalado (e dele que vem o mapa dos botoes).
+
+BOTOES (posicoes do R36S)
+- A: atacar.   - B: pular.   - L1, R1, L2, Y: especiais.   - R2: transformacao.   - X: usar item.
+- START: pausa.   - SELECT: menu do jogo.   - Analogico direito: roda de itens; cursor nos menus.
+- Fn: menu do port, com FPS, temperatura, imagem, volume e botoes. Em aparelho sem Fn: L3 + R3 juntos.
+- SELECT + START: fecha o jogo na hora.
+Botao trocado? Fn > Configurar botoes.
+
+SAVE
+Fica em gcgame/save.txt. Para atualizar o port sem perder o save, copie por cima sem apagar a pasta.
+
+SE NAO ABRIR
+Nao abra varias vezes seguidas: so os dois ultimos registros ficam guardados.
+Copie log.txt e log_anterior.txt, da pasta gcgame, e anote o aparelho e o sistema.
+
+Se estiver lento: Fn, desligue "Contorno dos personagens".
+
+Esta pasta tem arquivos do GrandChase, da KOG, tirados da sua copia da Steam: e so para voce. Nao publique nem repasse.
+Projeto: https://github.com/Lulustyllee/grandchase-r36s-port

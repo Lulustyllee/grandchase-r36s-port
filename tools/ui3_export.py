@@ -49,7 +49,7 @@ for l in open('converted/stages/dungnames.txt', encoding='utf-8'):
     a = dds('room_dungeon_boss_image_%d' % p[0]); x, y = 256 * (p[1] // 4), 128 * (p[1] % 4); tex('room_' + q[0], a.crop((x, y, x + 256, y + 128))); nr += 1
 print('salas', nr, 'sem arte:', miss)
 for n in ('ninventory_slot', 'skilltree_renew'): tex('a_' + n, dds(n))
-for d in ('converted/ui', 'build/game/ui'): shutil.copy('game_data/Fonts/Roboto-Bold.ttf', d + '/font2.ttf')
+for d in ('converted/ui', 'build/game/ui'): shutil.copy('game_data/Fonts/Roboto-Bold.ttf', d + '/font2.ttf'); shutil.copy('game_data/Fonts/NotoSans@br.ttf', d + '/font.ttf')
 # ---- icone cinza (base_img) de cada icone de dungeon (active_img)
 s = open('extracted/ui_stg/ui_worldmap_container.stg', 'rb').read().decode('cp949', 'replace'); G = set()
 def rect(b):
@@ -66,45 +66,48 @@ GT = {int(n): max((float(p), g) for g, p in re.findall(r'(NORMAL|RARE|EPIC|LEGEN
 GC = {'RARE': 1, 'EPIC': 2, 'LEGEND': 3}   # grau mais provavel de cada tabela; 0 comum (cinza) fica de fora
 open(OUT + '/grades.txt', 'w', newline='\n').write(''.join('%d %d\n' % (a, GC[GT[b]]) for a, b in GR if a in ids and GT.get(b) in GC)); print('graus', len(ids), len(GT))
 # ---- barra inferior: 13 icones brancos (alfa = brilho; mediana tira neve e cursor; ponto vermelho removido)
-b = med([160, 170, 180, 200, 216, 224, 232]); X = [914, 970, 1024, 1079, 1134, 1190, 1245, 1299, 1354, 1410, 1463, 1520, 1574]; st = Image.new('RGBA', (13 * 48, 48))
-for i, x in enumerate(X):
-    c = b[850:898, x - 24:x + 24]; mn = c.min(2); a = np.clip((mn - 95) / 120, 0, 1); a[(c[..., 0] - c[..., 1]) > 45] = 0
-    o = np.dstack([np.full((48, 48, 3), 255.0), a * 255]).astype(np.uint8); st.paste(Image.fromarray(o, 'RGBA'), (48 * i, 0))
-tex('barra', st.resize((13 * 22, 22), Image.LANCZOS))
-# ---- circulos do topo (presenca, relogio, bau), brasao, Passe Chaser
-def disc(n, a, cx, cy, r):
-    c = im(a[cy - r:cy + r, cx - r:cx + r]).convert('RGBA'); yy, xx = np.mgrid[0:2 * r, 0:2 * r] + 0.5; d = r - np.hypot(xx - r, yy - r); c.putalpha(Image.fromarray((np.clip(d, 0, 1) * 255).astype(np.uint8))); tex(n, c)
-m = med([27, 27.5, 28, 28.5, 456, 466, 468]);
-for n, x in (('top_lanterna', 484), ('top_presenca', 936), ('top_relogio', 848), ('top_bau', 1120)): disc(n, m, x, 43, 28)
-w = med([467.6, 467.8, 468, 468.2, 468.4]); P = [(367, 541), (542, 655), (814, 696), (1007, 536), (606, 274), (1172, 413), (1106, 235), (782, 481)]
-def near(x, y):   # alinha cada copia ao primeiro brasao
-    R0 = w[P[0][1] - 24:P[0][1] + 24, P[0][0] - 24:P[0][0] + 24]; bx = min(((np.abs(w[y + j - 24:y + j + 24, x + i - 24:x + i + 24] - R0).mean(), i, j) for i in range(-9, 10) for j in range(-9, 10))); return w[y + bx[2] - 38:y + bx[2] + 38, x + bx[1] - 38:x + bx[1] + 38]
-S = np.stack([near(x, y) for x, y in P]); md = np.median(S, 0); dv = np.median(np.abs(S - md).max(3), 0)
-o = gb(dv, 1) >= 24; out = np.zeros_like(o); out[0], out[-1], out[:, 0], out[:, -1] = True, True, True, True   # fora = alcancavel da borda pelo mapa (que varia de copia para copia)
-for _ in range(80): n2 = out.copy(); n2[1:] |= out[:-1]; n2[:-1] |= out[1:]; n2[:, 1:] |= out[:, :-1]; n2[:, :-1] |= out[:, 1:]; out = out | (n2 & o)
-tex('brasao', Image.fromarray(np.dstack([md, np.clip(gb((~out).astype(float), 1) * 1.6 - 0.3, 0, 1) * 255]).astype(np.uint8), 'RGBA'))
-g = np.median(np.stack([m[660:750, 1490:1580], med([468, 468.2])[660:750, 1490:1580]]), 0); q = m[660:750, 1490:1580]; w2 = w[660:750, 1490:1580]; df = np.abs(q - w2).max(2); a = np.clip((60 - df) / 30, 0, 1); yy, xx = np.mgrid[0:90, 0:90]; core = np.abs(xx - 45) + np.abs(yy - 50) < 26; a[core] = 1; q = q.copy(); q[core] = (24, 18, 34)
-tex('passe', Image.fromarray(np.dstack([q, a * 255]).astype(np.uint8), 'RGBA'))
-# ---- fundo da arvore de talentos: frame ATIVA com os nos trocados pelo frame NUCLEO, resto por inpaint; moldura de 6 espacos e aneis vazios
-A = med([29.7, 29.8, 29.9, 30.0, 30.1]); B = med([30.6, 30.8, 31, 31.2, 31.5]); M = np.zeros(A.shape[:2], np.uint8)
-AX = [158, 214, 270, 326, 383, 439, 565, 621, 677]; nodes = [(300, 1177 - 968), (621, 1177 - 968)] + [(x, y - 968) for x in AX for y in (1240, 1322)]
-for x, y in nodes: cx, cy = int(x * 1602 / 854), int(y * 898 / 480); M[cy - 46:cy + 66, cx - 48:cx + 48] = 1
-for x in AX: cx = int(x * 1602 / 854); M[500:680, cx - 14:cx + 14] = 1
-for x0, x1 in ((158, 439), (565, 677)): M[495:525, int(x0 * 1.876):int(x1 * 1.876)] = 1
-M[450:470, 480:1300] = 1; M[648:668, 330:1240] = 1; M[300:470, 0:5] = 1; M[335:352, 540:580] = 1
-C = A.copy(); blur = gb(B, 18); ok = (np.abs(B - blur).max(2) < 14) & (np.mgrid[0:898, 0:1602][1] < 1000); C[(M == 1) & ok] = B[(M == 1) & ok]; R = ((M == 1) & ~ok).astype(np.uint8)
-C = np.clip(inpaint(C, gb(R.astype(np.float32), 2) > 0.01), 0, 255).astype(np.uint8)
-Image.fromarray(C).save(T + '/tal_bg.png'); tex('tal_fundo', Image.fromarray(C[300:848]).resize((640, 330), Image.LANCZOS)); tex('tal_topo', Image.fromarray(C[80:300]).resize((640, 118), Image.LANCZOS))
-def ring(n, cx, cy, mx, r=45, ri=31, fill=(33, 40, 56)):   # anel vazio: quadrante superior esquerdo do no, espelhado; mx = angulo maximo sem enfeite
-    yy, xx = np.mgrid[0:2 * r, 0:2 * r] + 0.5; dx, dy = np.abs(xx - r), np.abs(yy - r); d = np.hypot(dx, dy); an = np.minimum(np.degrees(np.arctan2(dy, dx)), mx)
-    sx = np.clip(np.round(cx - d * np.cos(np.radians(an))).astype(int), 0, 1601); sy = np.clip(np.round(cy - d * np.sin(np.radians(an))).astype(int), 0, 897); c = A[sy, sx]; bg = A[cy - 60, cx - 60]
-    k = np.clip(ri + 0.5 - d, 0, 1)[..., None]; c = c * (1 - k) + np.array(fill) * k; al = np.clip(r - 1 - d, 0, 1) * np.clip((np.abs(c - bg).max(2) - 8) / 30, 0, 1); al[d < 40] = 1; tex(n, Image.fromarray(np.dstack([c, al * 255]).astype(np.uint8), 'RGBA'))
-ring('no_roxo', 296, 506, 68); ring('no_azul', 561, 388, 90); ring('no_rosa', 1213, 173, 45); ring('no_passiva', 1026, 173, 90, fill=(70, 82, 128))
-tex('tal_slots', im(A[88:240, 26:602]).resize((288, 76), Image.LANCZOS))
+VID = os.path.exists(V) or os.path.isdir(T) and any(f.startswith('v_') for f in os.listdir(T))
+if not VID: print('sem o video do autor: icones da barra, circulos do topo, brasao e fundo dos talentos ficam de fora')
+if VID:
+    b = med([160, 170, 180, 200, 216, 224, 232]); X = [914, 970, 1024, 1079, 1134, 1190, 1245, 1299, 1354, 1410, 1463, 1520, 1574]; st = Image.new('RGBA', (13 * 48, 48))
+    for i, x in enumerate(X):
+        c = b[850:898, x - 24:x + 24]; mn = c.min(2); a = np.clip((mn - 95) / 120, 0, 1); a[(c[..., 0] - c[..., 1]) > 45] = 0
+        o = np.dstack([np.full((48, 48, 3), 255.0), a * 255]).astype(np.uint8); st.paste(Image.fromarray(o, 'RGBA'), (48 * i, 0))
+    tex('barra', st.resize((13 * 22, 22), Image.LANCZOS))
+    # ---- circulos do topo (presenca, relogio, bau), brasao, Passe Chaser
+    def disc(n, a, cx, cy, r):
+        c = im(a[cy - r:cy + r, cx - r:cx + r]).convert('RGBA'); yy, xx = np.mgrid[0:2 * r, 0:2 * r] + 0.5; d = r - np.hypot(xx - r, yy - r); c.putalpha(Image.fromarray((np.clip(d, 0, 1) * 255).astype(np.uint8))); tex(n, c)
+    m = med([27, 27.5, 28, 28.5, 456, 466, 468]);
+    for n, x in (('top_lanterna', 484), ('top_presenca', 936), ('top_relogio', 848), ('top_bau', 1120)): disc(n, m, x, 43, 28)
+    w = med([467.6, 467.8, 468, 468.2, 468.4]); P = [(367, 541), (542, 655), (814, 696), (1007, 536), (606, 274), (1172, 413), (1106, 235), (782, 481)]
+    def near(x, y):   # alinha cada copia ao primeiro brasao
+        R0 = w[P[0][1] - 24:P[0][1] + 24, P[0][0] - 24:P[0][0] + 24]; bx = min(((np.abs(w[y + j - 24:y + j + 24, x + i - 24:x + i + 24] - R0).mean(), i, j) for i in range(-9, 10) for j in range(-9, 10))); return w[y + bx[2] - 38:y + bx[2] + 38, x + bx[1] - 38:x + bx[1] + 38]
+    S = np.stack([near(x, y) for x, y in P]); md = np.median(S, 0); dv = np.median(np.abs(S - md).max(3), 0)
+    o = gb(dv, 1) >= 24; out = np.zeros_like(o); out[0], out[-1], out[:, 0], out[:, -1] = True, True, True, True   # fora = alcancavel da borda pelo mapa (que varia de copia para copia)
+    for _ in range(80): n2 = out.copy(); n2[1:] |= out[:-1]; n2[:-1] |= out[1:]; n2[:, 1:] |= out[:, :-1]; n2[:, :-1] |= out[:, 1:]; out = out | (n2 & o)
+    tex('brasao', Image.fromarray(np.dstack([md, np.clip(gb((~out).astype(float), 1) * 1.6 - 0.3, 0, 1) * 255]).astype(np.uint8), 'RGBA'))
+    g = np.median(np.stack([m[660:750, 1490:1580], med([468, 468.2])[660:750, 1490:1580]]), 0); q = m[660:750, 1490:1580]; w2 = w[660:750, 1490:1580]; df = np.abs(q - w2).max(2); a = np.clip((60 - df) / 30, 0, 1); yy, xx = np.mgrid[0:90, 0:90]; core = np.abs(xx - 45) + np.abs(yy - 50) < 26; a[core] = 1; q = q.copy(); q[core] = (24, 18, 34)
+    tex('passe', Image.fromarray(np.dstack([q, a * 255]).astype(np.uint8), 'RGBA'))
+    # ---- fundo da arvore de talentos: frame ATIVA com os nos trocados pelo frame NUCLEO, resto por inpaint; moldura de 6 espacos e aneis vazios
+    A = med([29.7, 29.8, 29.9, 30.0, 30.1]); B = med([30.6, 30.8, 31, 31.2, 31.5]); M = np.zeros(A.shape[:2], np.uint8)
+    AX = [158, 214, 270, 326, 383, 439, 565, 621, 677]; nodes = [(300, 1177 - 968), (621, 1177 - 968)] + [(x, y - 968) for x in AX for y in (1240, 1322)]
+    for x, y in nodes: cx, cy = int(x * 1602 / 854), int(y * 898 / 480); M[cy - 46:cy + 66, cx - 48:cx + 48] = 1
+    for x in AX: cx = int(x * 1602 / 854); M[500:680, cx - 14:cx + 14] = 1
+    for x0, x1 in ((158, 439), (565, 677)): M[495:525, int(x0 * 1.876):int(x1 * 1.876)] = 1
+    M[450:470, 480:1300] = 1; M[648:668, 330:1240] = 1; M[300:470, 0:5] = 1; M[335:352, 540:580] = 1
+    C = A.copy(); blur = gb(B, 18); ok = (np.abs(B - blur).max(2) < 14) & (np.mgrid[0:898, 0:1602][1] < 1000); C[(M == 1) & ok] = B[(M == 1) & ok]; R = ((M == 1) & ~ok).astype(np.uint8)
+    C = np.clip(inpaint(C, gb(R.astype(np.float32), 2) > 0.01), 0, 255).astype(np.uint8)
+    Image.fromarray(C).save(T + '/tal_bg.png'); tex('tal_fundo', Image.fromarray(C[300:848]).resize((640, 330), Image.LANCZOS)); tex('tal_topo', Image.fromarray(C[80:300]).resize((640, 118), Image.LANCZOS))
+    def ring(n, cx, cy, mx, r=45, ri=31, fill=(33, 40, 56)):   # anel vazio: quadrante superior esquerdo do no, espelhado; mx = angulo maximo sem enfeite
+        yy, xx = np.mgrid[0:2 * r, 0:2 * r] + 0.5; dx, dy = np.abs(xx - r), np.abs(yy - r); d = np.hypot(dx, dy); an = np.minimum(np.degrees(np.arctan2(dy, dx)), mx)
+        sx = np.clip(np.round(cx - d * np.cos(np.radians(an))).astype(int), 0, 1601); sy = np.clip(np.round(cy - d * np.sin(np.radians(an))).astype(int), 0, 897); c = A[sy, sx]; bg = A[cy - 60, cx - 60]
+        k = np.clip(ri + 0.5 - d, 0, 1)[..., None]; c = c * (1 - k) + np.array(fill) * k; al = np.clip(r - 1 - d, 0, 1) * np.clip((np.abs(c - bg).max(2) - 8) / 30, 0, 1); al[d < 40] = 1; tex(n, Image.fromarray(np.dstack([c, al * 255]).astype(np.uint8), 'RGBA'))
+    ring('no_roxo', 296, 506, 68); ring('no_azul', 561, 388, 90); ring('no_rosa', 1213, 173, 45); ring('no_passiva', 1026, 173, 90, fill=(70, 82, 128))
+    tex('tal_slots', im(A[88:240, 26:602]).resize((288, 76), Image.LANCZOS))
 if '--copiar' in sys.argv:
     for f in os.listdir(OUT):
         if f.endswith(('.tex', '.txt')): shutil.copy2(f'{OUT}/{f}', f'build/game/ui2/{f}')
-im(b).save(T + '/barmed.png')
+if VID: im(b).save(T + '/barmed.png')
 def show(ns, o):
     C2 = Image.new('RGB', (900, 420), (120, 60, 120)); x = y = 0
     for n in ns:
@@ -112,7 +115,7 @@ def show(ns, o):
         if x + w_ > 900: x = 0; y += 130
         C2.paste(t, (x, y), t); x += w_ + 6
     C2.save(T + '/' + o)
-show(['barra', 'top_lanterna', 'top_presenca', 'top_relogio', 'top_bau', 'brasao', 'passe', 'no_roxo', 'no_azul', 'no_rosa', 'no_passiva', 'tal_slots', 'room_7', 'room_13'], 'art3.png')
+if VID: show(['barra', 'top_lanterna', 'top_presenca', 'top_relogio', 'top_bau', 'brasao', 'passe', 'no_roxo', 'no_azul', 'no_rosa', 'no_passiva', 'tal_slots', 'room_7', 'room_13'], 'art3.png')
 # ---- estradas dos mapas de continente: todos os trechos map_pathNN visiveis (screens_rt.txt so tinha o primeiro) -> roads.txt
 RT = open('converted/ui/screens_rt.txt', encoding='utf-8').read(); D0 = {}
 for b in RT.split('\nS ')[1:]:
