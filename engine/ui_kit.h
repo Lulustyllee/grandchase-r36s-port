@@ -2,7 +2,7 @@
 // Arte: atlas originais em converted/ui e recortes em converted/ui2 (tools/ui3_export.py). Pixels 640x480, y para baixo.
 static Tex atl(const char* n) { static std::map<std::string, Tex> m; auto i = m.find(n); if (i != m.end()) return i->second; std::string p = gRoot + "/ui/" + n + ".tex"; Tex t; if (exists(p)) t = loadTex(p); return m[n] = t; }
 static void sprt(const Tex& t, float u, float v, float w, float h, float x, float y, float sw, float sh, Col c = WHITE, float a = 1, float in = 0.5f) {   // recorte do atlas, com tinta; in = margem em texel
-    if (!t.id || sw <= 0 || sh <= 0) return; y = H - y - sh; float m[16] = {2 * sw / W, 0, 0, 0, 0, 2 * sh / H, 0, 0, 0, 0, 1, 0, 2 * x / W - 1, 2 * y / H - 1, 0.99f, 1};
+    if (!t.id || sw <= 0 || sh <= 0) return; y = H - y - sh; tela::grid(x, y, sw, sh); float m[16] = {2 * sw / W, 0, 0, 0, 0, 2 * sh / H, 0, 0, 0, 0, 1, 0, 2 * x / W - 1, 2 * y / H - 1, 0.99f, 1};
     glUniformMatrix4fv(fMVP, 1, GL_FALSE, m); glUniform4f(fUV, (u + in) / t.w, (v + in) / t.h, (w - 2 * in) / t.w, (h - 2 * in) / t.h); glUniform4f(fTint, c.r, c.g, c.b, a); bindTex(t.id); glDrawArrays(GL_TRIANGLE_STRIP, 0, 4); }
 static void spr(const char* at, float u, float v, float w, float h, float x, float y, float sw, float sh, Col c = WHITE, float a = 1) { sprt(atl(at), u, v, w, h, x, y, sw, sh, c, a); }
 static void sprFit(const Tex& t, float u, float v, float w, float h, float cx, float cy, float s, Col c = WHITE, float a = 1) { float k = s / fmaxf(w, h); sprt(t, u, v, w, h, cx - w * k / 2, cy - h * k / 2, w * k, h * k, c, a); }

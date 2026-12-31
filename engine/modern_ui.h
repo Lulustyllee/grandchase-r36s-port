@@ -23,17 +23,18 @@ static const Style ST[] = {
     {0xa2a3a6, 0x828386, 0xc9cace, 3, 1}, {0x7392c6, 0x5a7ab2, 0xa9c0ea, 3, 1}, {0xcf9d73, 0xb6825a, 0xebc7a2, 3, 1}, {0x9158c0, 0x7640a4, 0xc296e8, 3, 1}, {0xbdc9db, 0xb3c1d6, 0xeef3fa, 5, 1}, {0x1a283e, 0x101a2b, 0x2f4260, 3, 1}, {0x23334c, 0x1a283d, 0x0f1a2a, 3, 1}, {0x5c6c94, 0x52628a, 0x7f90b8, 3, 1},
     {0x304963, 0x203346, 0x3d5a78, 3, 1}, {0x3f689a, 0x2b4a72, 0x9cc4ff, 3, 1}, {0x18263a, 0x1c2d43, 0x324a68, 2, 1}, {0x4dd6fc, 0x0c85e0, 0x9beaff, 4, 1}, {0xb85cf0, 0x7a2cc0, 0xd9a4ff, 3, 1}, {0x7ba7c6, 0x4f7ca2, 0x1d2d42, 3, 1}, {0x2d3a4d, 0x273346, 0x1a263a, 4, 1}, {0xffd23c, 0xd08a14, 0x7a4a08, 9, 1}, {0x47597a, 0x33425e, 0x1a263a, 3, 1}, {0x2a3568, 0x1e2650, 0x5a66b0, 2, 1}};
 static GLuint panelTex(int w, int h, int st) {
-    static std::map<long, GLuint> cache;
+    static std::map<long, GLuint> cache; static float S = 1; if (S != tela::scale) { for (auto& c : cache) glDeleteTextures(1, &c.second); cache.clear(); S = tela::scale; }   // moldura assada na escala real
+    const int vw = w, vh = h;
     long key = ((long)st << 24) | (w << 12) | h;
     auto it = cache.find(key); if (it != cache.end()) return it->second;
     const Style& s = ST[st]; Col t = hx(s.top), b = hx(s.bot), e = hx(s.edge);
-    std::vector<uint8_t> px((size_t)w * h * 4); float R = fminf(s.rad, fminf(w, h) / 2.f);
+    w = std::max(1, (int)roundf(vw * S)); h = std::max(1, (int)roundf(vh * S)); std::vector<uint8_t> px((size_t)w * h * 4); float R = fminf(s.rad, fminf(vw, vh) / 2.f);
     for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
-        float fx = x + 0.5f, fy = y + 0.5f, dx = fmaxf(fmaxf(R - fx, fx - (w - R)), 0), dy = fmaxf(fmaxf(R - fy, fy - (h - R)), 0), d = R - sqrtf(dx * dx + dy * dy);
-        if (dx <= 0 || dy <= 0) d = fminf(fminf(fx, w - fx), fminf(fy, h - fy));
-        float cov = fmaxf(0, fminf(1, d + 0.5f)), k = fy / h, ed = fmaxf(0, fminf(1, 1.6f - d));
+        float fx = (x + 0.5f) * vw / w, fy = (y + 0.5f) * vh / h, dx = fmaxf(fmaxf(R - fx, fx - (vw - R)), 0), dy = fmaxf(fmaxf(R - fy, fy - (vh - R)), 0), d = R - sqrtf(dx * dx + dy * dy);
+        if (dx <= 0 || dy <= 0) d = fminf(fminf(fx, vw - fx), fminf(fy, vh - fy));
+        float cov = fmaxf(0, fminf(1, d * S + 0.5f)), k = fy / vh, ed = fmaxf(0, fminf(1, 1.6f - d));
         float c[3] = {t.r + (b.r - t.r) * k, t.g + (b.g - t.g) * k, t.b + (b.b - t.b) * k}, q[3] = {e.r, e.g, e.b};
-        if (d > 1.5f && d < 2.6f && fy < h / 2.f) for (float& v : c) v = fminf(1, v + 0.05f);
+        if (d > 1.5f && d < 2.6f && fy < vh / 2.f) for (float& v : c) v = fminf(1, v + 0.05f);
         uint8_t* o = &px[(size_t(y) * w + x) * 4];
         for (int i = 0; i < 3; i++) o[i] = (uint8_t)(255 * (c[i] + (q[i] - c[i]) * ed * 0.85f));
         o[3] = (uint8_t)(255 * cov * s.a);
@@ -51,21 +52,22 @@ static void panel(float x, float y, float w, float h, int st) {
 static void box(float x, float y, float w, float h, Col c, float a = 1) { rect(x, H - y - h, w, h, c.r, c.g, c.b, a); }
 static void frame(float x, float y, float w, float h, Col c, float t = 2) { box(x, y, w, t, c); box(x, y + h - t, w, t, c); box(x, y, t, h, c); box(x + w - t, y, t, h, c); }
 // ---- fonte: cada tamanho e assado na escala exata (nitido); ui/font2.ttf = Roboto-Bold do depot, senao a fonte padrao
-struct FontSz { stbtt_bakedchar c[224]; GLuint tex = 0; float w = 256, k = 1; };
+struct FontSz { stbtt_bakedchar c[224]; GLuint tex = 0; float w = 256, k = 1, s = 1; };   // s: pixels reais por pixel do jogo (screen.h)
 static FontSz& fontOf(float px) {
-    static std::map<int, FontSz> m; static std::vector<unsigned char> d; int z = std::max(8, std::min(48, (int)roundf(px))); FontSz& f = m[z]; if (f.tex) return f;
+    static std::map<int, FontSz> m; static std::vector<unsigned char> d; int z = std::max(8, std::min(48, (int)roundf(px))); FontSz& f = m[z]; if (f.tex && f.s == tela::scale) return f; if (f.tex) { glDeleteTextures(1, &f.tex); f.tex = 0; } f.s = tela::scale;
     if (d.empty()) { d = readFile(gRoot + "/ui/font2.ttf"); if (d.empty()) d = readFile(gRoot + "/ui/font.ttf"); }
-    int n = z <= 15 ? 256 : 512; f.w = (float)n; std::vector<unsigned char> a(n * n), la(n * n * 2); if (!d.empty()) stbtt_BakeFontBitmap(d.data(), 0, z * 0.98f, a.data(), n, n, 32, 224, f.c); else memset(f.c, 0, sizeof f.c);
+    int n = z <= 15 ? 256 : 512; std::vector<unsigned char> a, la; if (d.empty()) memset(f.c, 0, sizeof f.c);
+    while (true) { a.assign(n * n, 0); if (d.empty() || stbtt_BakeFontBitmap(d.data(), 0, z * 0.98f * f.s, a.data(), n, n, 32, 224, f.c) > 0 || f.s <= 1 || n >= 2048) break; n *= 2; } la.assign(a.size() * 2, 0); f.w = (float)n;
     for (int i = 0; i < n * n; i++) { la[i * 2] = 255; la[i * 2 + 1] = (unsigned char)std::min(255.f, powf(a[i] / 255.f, 0.8f) * 255); }
     glGenTextures(1, &f.tex); glBindTexture(GL_TEXTURE_2D, f.tex); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE); glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_LUMINANCE_ALPHA, n, n, 0, GL_LUMINANCE_ALPHA, GL_UNSIGNED_BYTE, la.data()); return f; }
-static float textWidth(const std::string& s, float px) { FontSz& f = fontOf(px); float w = 0; for (size_t i = 0; i < s.size();) { unsigned c = nextCh(s, i); if (c >= 32) w += f.c[c - 32].xadvance; } return w * (px > 48 ? px / 48 : 1); }
+static float textWidth(const std::string& s, float px) { FontSz& f = fontOf(px); float w = 0; for (size_t i = 0; i < s.size();) { unsigned c = nextCh(s, i); if (c >= 32) w += f.c[c - 32].xadvance; } return w * (px > 48 ? px / 48 : 1) / f.s; }
 static std::string fit(std::string s, float px, float w) { if (w <= 0 || textWidth(s, px) <= w) return s; while (!s.empty() && textWidth(s + "..", px) > w) popCh(s); return s + ".."; }
 static float text(const std::string& s0, float x, float y, float px, Col c = WHITE, int al = 0, float mw = 0) {   // y = topo; al 0 esq, 1 centro, 2 dir
-    std::string s = fit(s0, px, mw); float w = textWidth(s, px), k = px > 48 ? px / 48 : 1; FontSz& f = fontOf(px); x = roundf(al == 1 ? x - w / 2 : al == 2 ? x - w : x); y = roundf(H - y - px * 0.82f); glUniform4f(fTint, c.r, c.g, c.b, 1); glBindTexture(GL_TEXTURE_2D, f.tex);
+    std::string s = fit(s0, px, mw); float w = textWidth(s, px), k = px > 48 ? px / 48 : 1; FontSz& f = fontOf(px); const float S = f.s; x = roundf((al == 1 ? x - w / 2 : al == 2 ? x - w : x) * S); y = roundf((H - y - px * 0.82f) * S); glUniform4f(fTint, c.r, c.g, c.b, 1); glBindTexture(GL_TEXTURE_2D, f.tex);
     for (size_t i = 0; i < s.size();) { unsigned ch = nextCh(s, i); if (ch < 32) continue; const stbtt_bakedchar& q = f.c[ch - 32]; float gw = (q.x1 - q.x0) * k, gh = (q.y1 - q.y0) * k;
-        if (gw > 0) { float m[16] = {2 * gw / W, 0, 0, 0, 0, 2 * gh / H, 0, 0, 0, 0, 1, 0, 2 * (roundf(x) + roundf(q.xoff * k)) / W - 1, 2 * (y - (roundf(q.yoff * k) + gh)) / H - 1, 0.99f, 1}; glUniformMatrix4fv(fMVP, 1, GL_FALSE, m); glUniform4f(fUV, q.x0 / f.w, q.y0 / f.w, (q.x1 - q.x0) / f.w, (q.y1 - q.y0) / f.w); glDrawArrays(GL_TRIANGLE_STRIP, 0, 4); }
+        if (gw > 0) { float m[16] = {2 * gw / (W * S), 0, 0, 0, 0, 2 * gh / (H * S), 0, 0, 0, 0, 1, 0, 2 * (roundf(x) + roundf(q.xoff * k)) / (W * S) - 1, 2 * (y - (roundf(q.yoff * k) + gh)) / (H * S) - 1, 0.99f, 1}; glUniformMatrix4fv(fMVP, 1, GL_FALSE, m); glUniform4f(fUV, q.x0 / f.w, q.y0 / f.w, (q.x1 - q.x0) / f.w, (q.y1 - q.y0) / f.w); glDrawArrays(GL_TRIANGLE_STRIP, 0, 4); }
         x += q.xadvance * k; }
     return w; }
 static float para(const std::string& s, float x, float y, float w, float px, Col c, int maxL = 9) {   // quebra de linha; devolve o novo y

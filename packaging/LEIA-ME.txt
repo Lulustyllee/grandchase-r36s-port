@@ -16,9 +16,13 @@ PRECISA DE
 BOTOES (posicoes do R36S)
 - A: atacar.   - B: pular.   - L1, R1, L2, Y: especiais.   - R2: transformacao.   - X: usar item.
 - START: pausa.   - SELECT: menu do jogo.   - Analogico direito: roda de itens; cursor nos menus.
-- Fn: menu do port, com FPS, temperatura, imagem, volume e botoes. Em aparelho sem Fn: L3 + R3 juntos.
+- Fn: menu do port, com FPS, temperatura, imagem, resolucao, volume e botoes. Em aparelho sem Fn: L3 + R3 juntos.
 - SELECT + START: fecha o jogo na hora.
 Botao trocado? Fn > Configurar botoes.
+
+TELA MAIOR QUE 640x480
+A imagem se ajusta sozinha. No menu do Fn da para escolher Resolucao rapida (mais leve) ou nitida (mais limpa e pesada).
+Em tela que nao e 4:3, "Preencher a tela" tira as faixas pretas.
 
 SAVE
 Fica em gcgame/save.txt. Para atualizar o port sem perder o save, copie por cima sem apagar a pasta.
@@ -27,7 +31,7 @@ SE NAO ABRIR
 Nao abra varias vezes seguidas: so os dois ultimos registros ficam guardados.
 Copie log.txt e log_anterior.txt, da pasta gcgame, e anote o aparelho e o sistema.
 
-Se estiver lento: Fn, desligue "Contorno dos personagens".
+Se estiver lento: Fn, desligue "Contorno dos personagens" e deixe a Resolucao na rapida.
 
 Esta pasta tem arquivos do GrandChase, da KOG, tirados da sua copia da Steam: e so para voce. Nao publique nem repasse.
 Projeto: https://github.com/Lulustyllee/grandchase-r36s-port

@@ -161,7 +161,7 @@ struct AfterImage {
         if (left <= 0 || ticks <= 0 || !init()) return;
         int steps = 0; for (int i = 0; i < ticks && left > 0; i++) { if (wait < every) { wait++; continue; } wait = 0; steps++; if (left != FOREVER) left--; }
         if (!steps) return;
-        GLint old = 0, vp[4]; glGetIntegerv(GL_FRAMEBUFFER_BINDING, &old); glGetIntegerv(GL_VIEWPORT, vp); GLboolean dt = glIsEnabled(GL_DEPTH_TEST);
+        tela::Raw rw; GLint old = 0, vp[4]; glGetIntegerv(GL_FRAMEBUFFER_BINDING, &old); glGetIntegerv(GL_VIEWPORT, vp); GLboolean dt = glIsEnabled(GL_DEPTH_TEST);
         glBindFramebuffer(GL_FRAMEBUFFER, fbo); glViewport(0, 0, w, h); glDepthMask(GL_TRUE); glClearColor(0, 0, 0, 0);
         glClear(dirty || !left ? GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT : GL_DEPTH_BUFFER_BIT); dirty = !left;
         if (left) {

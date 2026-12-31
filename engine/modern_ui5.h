@@ -219,7 +219,7 @@ static void configScreen(SDL_Window* win) {
             const int n = (int)CA[ct].size(); if (ev.type == SDL_QUIT) { SDL_PushEvent(&ev); return; } if (ev.type == SDL_KEYDOWN && ev.key.repeat) continue;
             const int k = ev.type == SDL_KEYDOWN ? ev.key.keysym.scancode : 0, b = ev.type == SDL_JOYBUTTONDOWN ? ev.jbutton.button : -1; if (k) gKbd = true; if (b >= 0) gKbd = false;
             bool mv = ev.type == SDL_MOUSEMOTION, md = ev.type == SDL_MOUSEBUTTONDOWN, ck = md && ev.button.button == SDL_BUTTON_LEFT;
-            if (mv) { gScrX = ev.motion.x * 1024.f / W; gScrY = ev.motion.y * 768.f / H; gCurVis = 3; } if (ck) { gScrX = ev.button.x * 1024.f / W; gScrY = ev.button.y * 768.f / H; } if (b == 15 && gCurVis > 0 && !waiting) ck = true;
+            if (mv) { gScrX = tela::mouseX(ev.motion.x); gScrY = tela::mouseY(ev.motion.y); gCurVis = 3; } if (ck) { gScrX = tela::mouseX(ev.button.x); gScrY = tela::mouseY(ev.button.y); } if (b == 15 && gCurVis > 0 && !waiting) ck = true;
             int hv = at(gScrX * W / 1024.f, gScrY * H / 768.f);
             if (waiting) {
                 if (hold > 0) continue;
@@ -290,32 +290,39 @@ static void meters() {
     box(x, 1, w, 13, hx(0x05070d), 0.72f); if (wa) text(a, x + 3 + wa, 2, 11, gFpsNow >= 50 ? GREEN : gFpsNow >= 30 ? GOLD : RED, 2); if (wb) text(b, x + 3 + wa + wb, 2, 11, tp < 70 ? WHITE : tp < 80 ? GOLD : RED, 2);
     if (const char* sh = getenv("GCTEST_METERSHOT")) { static int k = 0; static Uint32 nx = SDL_GetTicks() + 1500; if (k < 12 && SDL_GetTicks() >= nx) { nx = SDL_GetTicks() + 1500;   // teste: foto com os medidores
         std::vector<uint8_t> px(W * H * 4); glReadPixels(0, 0, W, H, GL_RGBA, GL_UNSIGNED_BYTE, px.data()); if (FILE* f = fopen((sh + std::to_string(k++) + ".ppm").c_str(), "wb")) { fprintf(f, "P6\n%d %d\n255\n", W, H); for (int y = H - 1; y >= 0; y--) for (int i = 0; i < W; i++) fwrite(&px[(y * W + i) * 4], 1, 3, f); fclose(f); } } }
-    if (dt) glEnable(GL_DEPTH_TEST); if (!bl) glDisable(GL_BLEND); if (sc) glEnable(GL_SCISSOR_TEST); if (cf) glEnable(GL_CULL_FACE); glBlendFunc(bs, bd); glViewport(vp[0], vp[1], vp[2], vp[3]); if ((GLuint)pg != pFlat) glUseProgram(pg);
+    if (dt) glEnable(GL_DEPTH_TEST); if (!bl) glDisable(GL_BLEND); if (sc) glEnable(GL_SCISSOR_TEST); if (cf) glEnable(GL_CULL_FACE); glBlendFunc(bs, bd); { tela::Raw rw; glViewport(vp[0], vp[1], vp[2], vp[3]); } if ((GLuint)pg != pFlat) glUseProgram(pg);
 }
 static void portMenu(SDL_Window* win) {
-    enum { FPS, TEMP, TOON, EDGE, FULL, VOL, KEYS, QUIT, YES = 50, NO, SLIDER = 60, CLOSE = 99 };
+    enum { FPS, TEMP, TOON, EDGE, RES, FILL, FULL, VOL, KEYS, QUIT, YES = 50, NO, SLIDER = 60, CLOSE = 99 };
     struct Row { int id; const char* head; const char* name; const char* tip; };
-    std::vector<Row> rows = {{FPS, "Medidores", "Mostrar FPS", "Quadros por segundo no canto de cima, em qualquer tela."}};
+    std::vector<Row> rows; int seen[2] = {0, 0};
+    auto build = [&] {   // Resolucao e Preencher so aparecem quando ha o que escolher nesta tela
+    seen[0] = tela::dw; seen[1] = tela::dh; rows = {{FPS, "Medidores", "Mostrar FPS", "Quadros por segundo no canto de cima, em qualquer tela."}};
     if (portTemp() >= 0) rows.push_back({TEMP, nullptr, "Mostrar temperatura", "Temperatura do processador do aparelho, no mesmo canto."});
     rows.push_back({TOON, "Imagem", "Efeitos cartoon", "Sombreado estilo desenho nos personagens."}); rows.push_back({EDGE, nullptr, "Contorno dos personagens", "Linha escura em volta dos personagens. Desligar pode deixar o jogo mais leve."});
+    if (tela::hasRes()) rows.push_back({RES, nullptr, "Resolução", "Rápida: mais leve. Nítida: usa todos os pontos da tela, mas pode ficar lenta."});
+    if (tela::hasFill()) rows.push_back({FILL, nullptr, "Preencher a tela", "Estica a imagem até as bordas. Desligado, mantém a proporção original."});
 #ifdef _WIN32
     rows.push_back({FULL, nullptr, "Tela cheia", "Usa o monitor inteiro."});
 #endif
     rows.push_back({VOL, "Som", "Volume total", "Esquerda e direita mudam. Os outros volumes ficam em Opções, no menu do jogo."});
-    rows.push_back({KEYS, "Jogo", "Configurar botões", "Troca os botões do controle e do teclado."}); rows.push_back({QUIT, nullptr, "Fechar o jogo", "Sai para o menu do aparelho."});
+    rows.push_back({KEYS, "Jogo", "Configurar botões", "Troca os botões do controle e do teclado."}); rows.push_back({QUIT, nullptr, "Fechar o jogo", "Sai para o menu do aparelho."}); };
+    build();
     int sel = 0, yn = 0; bool ask = false, quit = false; std::vector<Hot> hs; Uint64 last = SDL_GetPerformanceCounter(); sfx("ui_ok");
     auto full = [&] { return (SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN_DESKTOP) != 0; };
-    auto on = [&](int id) { return id == FPS ? gShowFps : id == TEMP ? gShowTemp : id == TOON ? optToon : id == EDGE ? optEdge : full(); };
+    auto on = [&](int id) { return id == FPS ? gShowFps : id == TEMP ? gShowTemp : id == TOON ? optToon : id == EDGE ? optEdge : id == RES ? tela::sharp : id == FILL ? tela::fill : full(); };
     auto setVol = [&](float v) { v = fmaxf(0, fminf(1, roundf(v * 20) / 20)); if (v == volAll) return; volAll = v; applyVol(); sfx("ui_move"); saveGame(); };
     auto act = [&](int id) {
         if (id == VOL) return; sfx("ui_ok");
-        if (id == FPS) gShowFps = !gShowFps; else if (id == TEMP) gShowTemp = !gShowTemp; else if (id == TOON) optToon = !optToon; else if (id == EDGE) optEdge = !optEdge;
+        if (id == FPS) gShowFps = !gShowFps; else if (id == TEMP) gShowTemp = !gShowTemp; else if (id == TOON) optToon = !optToon; else if (id == EDGE) optEdge = !optEdge; else if (id == RES) tela::sharp = !tela::sharp; else if (id == FILL) tela::fill = !tela::fill;
         else if (id == FULL) SDL_SetWindowFullscreen(win, full() ? 0 : SDL_WINDOW_FULLSCREEN_DESKTOP); else if (id == KEYS) { configScreen(win); last = SDL_GetPerformanceCounter(); } else if (id == QUIT) { ask = true; yn = 0; }
-        if (id == FPS || id == TEMP) saveBinds(); if (id == TOON || id == EDGE) saveGame(); };
+        if (id == FPS || id == TEMP || id == RES || id == FILL) saveBinds(); if (id == TOON || id == EDGE) saveGame(); };
     auto bye = [&] { SDL_Event e{}; e.type = SDL_QUIT; SDL_PushEvent(&e); };   // quem abriu o menu fecha o jogo pelo caminho de sempre
     while (true) {
         const Uint64 now = SDL_GetPerformanceCounter(); const float dt = fminf(0.1f, float(now - last) / SDL_GetPerformanceFrequency()); last = now;
-        MenuIn in = pollMenu(quit); if (quit) { bye(); return; } gCurVis -= dt; const int n = (int)rows.size();
+        MenuIn in = pollMenu(quit); if (quit) { bye(); return; } gCurVis -= dt;
+        if (seen[0] != tela::dw || seen[1] != tela::dh) { const int id = rows[sel].id; build(); sel = std::min(sel, (int)rows.size() - 1); for (int i = 0; i < (int)rows.size(); i++) if (rows[i].id == id) sel = i; hs.clear(); }   // tela cheia no PC
+        const int n = (int)rows.size();
         { float ax, ay; stickR(ax, ay); if (ax != 0 || ay != 0) { gScrX = fmaxf(0, fminf(1023, gScrX + ax * 700 * dt)); gScrY = fmaxf(0, fminf(767, gScrY + ay * 700 * dt)); gCurVis = 3; } }
         const float mx = gScrX * W / 1024.f, my = gScrY * H / 768.f; int hv = -1; for (auto& h : hs) if (mx >= h.x && mx < h.x + h.w && my >= h.y && my < h.y + h.h) hv = h.id; if (gCurVis <= 0 && !in.click) hv = -1;
         if (ask) {
@@ -333,7 +340,8 @@ static void portMenu(SDL_Window* win) {
         panel(X, Y, WW, (int)hh, WIN); text("Configurações do Port", 320, Y + 9, 18, WHITE, 1); panel(X + WW - 28, Y + 7, 22, 22, CELL); text("X", X + WW - 17, Y + 11, 14, SOFT, 1); hs.push_back({X + WW - 28, Y + 7, 22, 22, CLOSE}); float y = Y + 38;
         for (int i = 0; i < n; i++) { const Row& r = rows[i]; if (r.head) { text(r.head, X + 16, y + 8, 12, LILAC); const float tw = textWidth(r.head, 12); box(X + 24 + tw, y + 15, WW - 40 - tw, 1, hx(0x4d5886)); y += 27; }
             const bool s = i == sel && !ask; panel(X + 12, y, WW - 24, 26, i == sel ? ROWON : ROW); if (s) frame(X + 12, y, WW - 24, 26, GOLD, 1); text(r.name, X + 24, y + 6, 14, r.id == QUIT ? RED : WHITE); hs.push_back({X + 12, y, WW - 24, 26, i});
-            if (r.id <= FULL) { const bool v = on(r.id); text(v ? "Sim" : "Não", X + WW - 70, y + 7, 12, v ? GREEN : DIM, 2); panel(X + WW - 62, y + 5, 36, 16, v ? TEAL : SLOT); panel(X + WW - (v ? 42 : 60), y + 6, 14, 14, LIGHT); }
+            if (r.id == RES) { text(S_(tela::sharp ? tela::aw : W) + "x" + S_(tela::sharp ? tela::ah : H) + (tela::sharp ? " (nítida)" : " (rápida)"), X + WW - 44, y + 7, 12, GREEN, 2); text("<  >", X + WW - 32, y + 6, 13, GOLD, 1); }
+            else if (r.id <= FULL) { const bool v = on(r.id); text(v ? "Sim" : "Não", X + WW - 70, y + 7, 12, v ? GREEN : DIM, 2); panel(X + WW - 62, y + 5, 36, 16, v ? TEAL : SLOT); panel(X + WW - (v ? 42 : 60), y + 6, 14, 14, LIGHT); }
             else if (r.id == VOL) { box(384, y + 8, 114, 10, hx(0)); grad(386, y + 9, 110 * volAll, 8, hx(0xa5aaff), hx(0x6d73d8), 4); panel(382 + 110 * volAll, y + 5, 8, 16, LIGHT); text(S_((int)roundf(volAll * 100)) + "%", 376, y + 7, 12, WHITE, 2); hs.push_back({380, y + 2, 122, 22, SLIDER}); }
             else text(">", X + WW - 32, y + 6, 14, GOLD, 1); y += 28; }
         text(rows[sel].tip, 320, y + 8, 12, SOFT, 1, WW - 24); hints(K(B_OK) + ": mudar   " + K(B_BACK) + " ou " + K(B_CFG) + ": voltar", 320, y + 30, WW - 24);

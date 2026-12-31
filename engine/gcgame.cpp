@@ -28,6 +28,7 @@
 #else
 #define GC_HIDDEN_DRV "offscreen"
 #endif
+#include "screen.h"   // tela de qualquer tamanho; troca glViewport e afins
 #define STB_TRUETYPE_IMPLEMENTATION
 #include "third_party/stb_truetype.h"
 #include "padmap.h"   // botoes de outros aparelhos na numeracao do R36S
@@ -66,7 +67,7 @@ static void present(SDL_Window* w) {   // GC_FPS=60: trava o passo no PC (no R36
     {   // media de meio segundo, contando toda tela apresentada
         static Uint64 t0 = SDL_GetPerformanceCounter(); static int n = 0; n++; const Uint64 t = SDL_GetPerformanceCounter(), q = SDL_GetPerformanceFrequency(); if (t - t0 >= q / 2) { gFpsNow = int(n * double(q) / double(t - t0) + 0.5); n = 0; t0 = t; } }
     if (gShowFps || gShowTemp) drawMeters(); else gMeterW = 0;
-    SDL_GL_SwapWindow(w); static const int cap = getenv("GC_FPS") ? atoi(getenv("GC_FPS")) : 0; if (cap <= 0) return;
+    tela::end(w); static const int cap = getenv("GC_FPS") ? atoi(getenv("GC_FPS")) : 0; if (cap <= 0) return;
     static Uint64 nx = 0; const Uint64 f = SDL_GetPerformanceFrequency(), st = f / cap; Uint64 n = SDL_GetPerformanceCounter();
     if (nx > n) { SDL_Delay((Uint32)((nx - n) * 1000 / f)); while (SDL_GetPerformanceCounter() < nx) {} nx += st; } else nx = n + st; }
 static int plLevel = 1, gLastOwn = -1; static float plExp = 0; static std::string savePath, gSaveDir;   // GC_SAVEDIR: pasta do save (PC)
@@ -113,7 +114,7 @@ static void stageBgm(const std::map<int, std::string>& M, int wave, bool cleared
     if (best < 0) { if (enter && M.empty()) playBgm("world"); return; } if (rank > cur) { cur = rank; printf("musica: %s (gatilho %d)\n", M.at(best).c_str(), best); playBgm(M.at(best).c_str()); } }
 
 static const int MAX_BONES = 88;   // chefes grandes: Harkyon 87, Setesh 83, Berkas 69, Kazeaze 68.    // formas da Rin usam 59; GPUs com poucos uniforms (< 210 vec4) caem para 32
-static int W = 640, H = 480;
+static int W = tela::VW, H = tela::VH;   // tamanho em que o jogo desenha; o da tela real fica em screen.h
 
 // ---------------------------------------------------------------- recursos
 static std::vector<uint8_t> readFile(const std::string& p) {
@@ -647,7 +648,7 @@ static void popCh(std::string& s) { while (s.size() > 1 && ((unsigned char)s.bac
 static float textWidth(const std::string& s, float px) { if (auto* hf = hudfont::get(px)) return hudfont::width(*hf, s); float w = 0; for (size_t i = 0; i < s.size();) { unsigned c = nextCh(s, i); if (c >= 32) w += fontCh[c - 32].xadvance; } return w * px / FONT_PX; }
 // (x, y) = canto esquerdo da linha de base em pixels de tela (y para cima)
 static void drawText(const std::string& s, float x, float y, float px, float r = 1, float g = 1, float b = 1, float a = 1) {
-    if (auto* hf = hudfont::get(px)) { hudfont::draw(*hf, roundf(px) > 15 ? 512.f : 256.f, s, x, y, r, g, b, a); return; }
+    if (auto* hf = hudfont::get(px)) { hudfont::draw(*hf, s, x, y, r, g, b, a); return; }
     if (!fontTex) return; float k = px / FONT_PX;
     for (size_t i = 0; i < s.size();) { unsigned c = nextCh(s, i); if (c < 32) continue; const stbtt_bakedchar& q = fontCh[c - 32];
         float w = (q.x1 - q.x0) * k, h = (q.y1 - q.y0) * k;
@@ -939,7 +940,8 @@ static GLuint gArtFrom = 0, gArtTo = 0;   // arte de carregamento da dungeon esc
 static void drawRt(const RtImg& e) {
     if (gArtTo && e.t.id == gArtFrom) { quadUV(gArtTo, 0, 0, W, H, 0, 0, 1, 1); return; }
     float kx = W / 1024.f, ky = H / 768.f;
-    quadUV(e.t.id, e.x * kx, H - (e.y + e.sh) * ky, e.sw * kx, e.sh * ky, (e.u + 0.5f) / e.t.w, (e.v + 0.5f) / e.t.h, (e.w - 1) / e.t.w, (e.h - 1) / e.t.h);   // meio texel: nao puxa a borda do vizinho no atlas
+    float x = e.x * kx, y = H - (e.y + e.sh) * ky, w = e.sw * kx, h = e.sh * ky; tela::grid(x, y, w, h);
+    quadUV(e.t.id, x, y, w, h, (e.u + 0.5f) / e.t.w, (e.v + 0.5f) / e.t.h, (e.w - 1) / e.t.w, (e.h - 1) / e.t.h);   // meio texel: nao puxa a borda do vizinho no atlas
 }
 // ---------------- binds de controle (R36S/dArkOS: odroidgo2_joypad_v11 = B0 A1 X2 Y3 L1 4 R1 5 L2 6 R2 7 cima8 baixo9 esq10 dir11 select12 start13 L3 14 R3 15 FN16; conferido no gamecontrollerdb do console)
 enum Act { B_UP, B_DOWN, B_LEFT, B_RIGHT, B_ATK, B_JMP, B_S1, B_S2, B_S3, B_MENU, B_OK, B_BACK, B_X, B_L1, B_R1, B_CFG, B_FORM, B_S4, B_ITEM, B_ESC, B_ALT, B_PET, B_TIP, B_LOCK, B_SKIP, B_N };   // [telas] B_TIP, B_LOCK
@@ -962,10 +964,10 @@ static float stickR(float& ax, float& ay, bool hold = false) {   // devolve o de
     if (!hold && still > 1.5f && hypotf(rx, ry) < fmaxf(0.35f, d) && (cx != lx || cy != ly)) { cx = lx; cy = ly; if (getenv("GCTEST_STICK")) printf("stick centro %.3f %.3f\n", cx, cy); }
     const float x = rx - cx, y = ry - cy, m = hypotf(x, y); if (m <= d) { ax = ay = 0; return m; }
     const float k = fminf(1.f, (m - d) / fmaxf(0.1f, 0.95f - hypotf(cx, cy) - d)) / m; ax = x * k; ay = y * k; return m; }
-static void loadBinds() { gDz = DZ_DEF; for (int i = 0; i < B_N; i++) { binds[i] = bindDef[i]; binds2[i] = -1; kbinds[i] = kbindDef[i]; } if (FILE* f = fopen(bindPath.c_str(), "r")) { int a, b; if (fscanf(f, "%d %d", &a, &b) != 2 || a != -1 || b != 2) { fclose(f); return; }   /* arquivo da numeracao antiga: ignora */ bool skP = false, skK = false; while (fscanf(f, "%d %d", &a, &b) == 2) { if (a == 300 && b >= 10 && b <= 60) gDz = b; if (a == 301) gShowFps = b != 0; if (a == 302) gShowTemp = b != 0; if (a == B_SKIP) skP = true; if (a == 100 + B_SKIP) skK = true; if (a >= 0 && a < B_N) binds[a] = b; else if (a >= 200 && a < 200 + B_N) { if (b >= 0 && comboOk(a - 200)) binds2[a - 200] = b; } else if (a >= 100 && a < 100 + B_N && b > 0 && b < SDL_NUM_SCANCODES) kbinds[a - 100] = b; } fclose(f);
+static void loadBinds() { gDz = DZ_DEF; for (int i = 0; i < B_N; i++) { binds[i] = bindDef[i]; binds2[i] = -1; kbinds[i] = kbindDef[i]; } if (FILE* f = fopen(bindPath.c_str(), "r")) { int a, b; if (fscanf(f, "%d %d", &a, &b) != 2 || a != -1 || b != 2) { fclose(f); return; }   /* arquivo da numeracao antiga: ignora */ bool skP = false, skK = false; while (fscanf(f, "%d %d", &a, &b) == 2) { if (a == 300 && b >= 10 && b <= 60) gDz = b; if (a == 301) gShowFps = b != 0; if (a == 303) tela::sharp = b != 0; if (a == 304) tela::fill = b != 0; if (a == 302) gShowTemp = b != 0; if (a == B_SKIP) skP = true; if (a == 100 + B_SKIP) skK = true; if (a >= 0 && a < B_N) binds[a] = b; else if (a >= 200 && a < 200 + B_N) { if (b >= 0 && comboOk(a - 200)) binds2[a - 200] = b; } else if (a >= 100 && a < 100 + B_N && b > 0 && b < SDL_NUM_SCANCODES) kbinds[a - 100] = b; } fclose(f);
     // arquivo de antes do atalho de pular sala: se o botao dele ja estiver em uso na fase, fica vazio
     for (int i = 0; i < B_SKIP; i++) if (actGrp(i) & 1) { if (!skP && binds[i] == binds[B_SKIP]) binds[B_SKIP] = -1; if (!skK && kbinds[i] == kbinds[B_SKIP]) kbinds[B_SKIP] = 0; } } }
-static void saveBinds() { if (FILE* f = fopen(bindPath.c_str(), "w")) { fprintf(f, "-1 2\n"); for (int i = 0; i < B_N; i++) fprintf(f, "%d %d\n", i, binds[i]); for (int i = 0; i < B_N; i++) fprintf(f, "%d %d\n", 100 + i, kbinds[i]); for (int i = 0; i < B_N; i++) if (binds2[i] >= 0) fprintf(f, "%d %d\n", 200 + i, binds2[i]); fprintf(f, "300 %d\n301 %d\n302 %d\n", gDz, (int)gShowFps, (int)gShowTemp); fclose(f); } }
+static void saveBinds() { if (FILE* f = fopen(bindPath.c_str(), "w")) { fprintf(f, "-1 2\n"); for (int i = 0; i < B_N; i++) fprintf(f, "%d %d\n", i, binds[i]); for (int i = 0; i < B_N; i++) fprintf(f, "%d %d\n", 100 + i, kbinds[i]); for (int i = 0; i < B_N; i++) if (binds2[i] >= 0) fprintf(f, "%d %d\n", 200 + i, binds2[i]); fprintf(f, "300 %d\n301 %d\n302 %d\n303 %d\n304 %d\n", gDz, (int)gShowFps, (int)gShowTemp, (int)tela::sharp, (int)tela::fill); fclose(f); } }
 static bool joyBtn(int b) { if (const char* q = getenv("GCTEST_PAD")) {   // teste: "t0-t1:botao;.." desde o inicio
         const float tt = SDL_GetTicks() / 1000.f; for (; q && *q; q = strchr(q, ';') ? strchr(q, ';') + 1 : nullptr) { float a0, a1; int k; if (sscanf(q, "%f-%f:%d", &a0, &a1, &k) == 3 && k == b && tt >= a0 && tt < a1) return true; } }
     for (int i = 0; i < SDL_NumJoysticks(); i++) if (SDL_Joystick* j = SDL_JoystickFromInstanceID(i)) if (b >= 0 && b < SDL_JoystickNumButtons(j) && SDL_JoystickGetButton(j, b)) return true; return false; }
@@ -1033,9 +1035,9 @@ static MenuIn pollMenu(bool& quit) {
             if (b == binds[B_UP]) m.up = 1; if (b == binds[B_DOWN]) m.down = 1; if (b == binds[B_LEFT]) m.left = 1; if (b == binds[B_RIGHT]) m.right = 1;
             if (b == binds[B_CFG]) m.cfg = 1; }
         if (ev.type == SDL_JOYBUTTONDOWN && ev.jbutton.button == 15 && !m.lock) m.click = 1;   // R3 = clique esquerdo; [telas] com o cursor escondido, R3 e o cadeado
-        if (ev.type == SDL_MOUSEBUTTONDOWN && ev.button.button == SDL_BUTTON_LEFT) { gScrX = ev.button.x * 1024.f / W; gScrY = ev.button.y * 768.f / H; m.click = 1; }
+        if (ev.type == SDL_MOUSEBUTTONDOWN && ev.button.button == SDL_BUTTON_LEFT) { gScrX = tela::mouseX(ev.button.x); gScrY = tela::mouseY(ev.button.y); m.click = 1; }
         if (ev.type == SDL_MOUSEBUTTONDOWN && ev.button.button == SDL_BUTTON_RIGHT) { gCurVis = 3; m.start = 1; }
-        if (ev.type == SDL_MOUSEMOTION) { gScrX = ev.motion.x * 1024.f / W; gScrY = ev.motion.y * 768.f / H; gCurVis = 3; }
+        if (ev.type == SDL_MOUSEMOTION) { gScrX = tela::mouseX(ev.motion.x); gScrY = tela::mouseY(ev.motion.y); gCurVis = 3; }
     }
     {   // direcional ou analogico esquerdo segurado: repete (0.32 s, depois a cada 0.09 s)
         static int held = -1; static Uint32 next = 0; int h = -1; const Uint8* ks = SDL_GetKeyboardState(nullptr);
@@ -1868,18 +1870,17 @@ int main(int argc, char** argv) {
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 2); SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0); SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 16);
     bool msaa = !getenv("GCTEST_NOAA"); if (msaa) { SDL_GL_SetAttribute(SDL_GL_MULTISAMPLEBUFFERS, 1); SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, 4); }
-    SDL_Window* win = SDL_CreateWindow("gcgame", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 640, 480,
-                                       SDL_WINDOW_OPENGL | (getenv("GCTEST_WINDOW") ? 0 : SDL_WINDOW_FULLSCREEN_DESKTOP));
+    SDL_Window* win = tela::window(SDL_WINDOW_OPENGL | (getenv("GCTEST_WINDOW") ? 0 : SDL_WINDOW_FULLSCREEN_DESKTOP));
     SDL_GLContext ctx = win ? SDL_GL_CreateContext(win) : nullptr;
     if (!ctx && msaa) {   // sem 4x no aparelho: abre sem suavizacao
         if (win) SDL_DestroyWindow(win); SDL_GL_SetAttribute(SDL_GL_MULTISAMPLEBUFFERS, 0); SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, 0);
-        win = SDL_CreateWindow("gcgame", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 640, 480, SDL_WINDOW_OPENGL | (getenv("GCTEST_WINDOW") ? 0 : SDL_WINDOW_FULLSCREEN_DESKTOP));
+        win = tela::window(SDL_WINDOW_OPENGL | (getenv("GCTEST_WINDOW") ? 0 : SDL_WINDOW_FULLSCREEN_DESKTOP));
         if (win) ctx = SDL_GL_CreateContext(win); }
     if (!win) { fprintf(stderr, "janela: %s\n", SDL_GetError()); return 1; }
     if (!ctx) { fprintf(stderr, "GL: %s\n", SDL_GetError()); return 1; }
     SDL_GL_SetSwapInterval(1);
-    SDL_GL_GetDrawableSize(win, &W, &H);
-    fprintf(stderr, "GL: %s | %dx%d\n", glGetString(GL_RENDERER), W, H);
+    tela::begin(win);
+    fprintf(stderr, "GL: %s | %dx%d\n", glGetString(GL_RENDERER), tela::dw, tela::dh);
     for (int i = 0; i < SDL_NumJoysticks(); i++) pad::add(i);
 
     { GLint mu = 0; glGetIntegerv(GL_MAX_VERTEX_UNIFORM_VECTORS, &mu); int nbs = mu >= MAX_BONES * 3 + 18 ? MAX_BONES : mu >= 64 * 3 + 18 ? 64 : 0; if (nbs) { size_t q = VS_SKIN.find("uBones[96]"); VS_SKIN.replace(q, 10, "uBones[" + std::to_string(nbs * 3) + "]"); } fprintf(stderr, "uniforms de vertice: %d\n", mu); }

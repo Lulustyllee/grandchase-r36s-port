@@ -25,7 +25,8 @@ Todas as imagens foram tiradas do port rodando no PC, na resolução do R36S (64
 - **20 personagens**, com classes, golpes, especiais e transformações.
 - **74 fases** jogáveis até o resultado, com chefes, portais e recompensas.
 - **Sistemas do jogo:** árvore de talentos, inventário, loja, forja, missões, mascotes, montarias, cartas, runas e coleção.
-- **Menu do port no Fn:** medidores de FPS e temperatura, imagem, volume, botões e fechar o jogo.
+- **Menu do port no Fn:** medidores de FPS e temperatura, imagem, resolução, volume, botões e fechar o jogo.
+- **Telas de outros tamanhos:** a imagem se ajusta sozinha, da 480x320 às maiores que 640x480.
 - **Botões e teclas configuráveis**, inclusive com dois botões juntos.
 - **Textos em português**, os da própria versão brasileira do jogo. Algumas imagens continuam em coreano, como o logotipo e o
   nome da fase no resultado.
@@ -108,7 +109,11 @@ Os arquivos costumam ficar em `C:\Program Files (x86)\Steam\steamapps\content\ap
 2. Ejete o cartão pelo Windows antes de tirar.
 3. No console, atualize a lista de jogos ou reinicie, e abra em **Ports**. O aparelho precisa ter o PortMaster.
 
-Para atualizar o port, copie por cima sem apagar a pasta `gcgame`: o seu progresso fica em `gcgame/save.txt`.
+### Atualizar
+
+Já tem o jogo no cartão? Não precisa preparar tudo de novo. Baixe o **GrandChase-atualizacao.zip** em
+[Releases](https://github.com/Lulustyllee/grandchase-r36s-port/releases/latest), extraia na pasta `ports` e aceite substituir os
+arquivos. Não apague a pasta `gcgame`: o seu progresso fica em `gcgame/save.txt`.
 
 > **Não compartilhe o resultado.** A pasta `gcgame` tem arquivos do jogo, que são da KOG.
 
@@ -155,10 +160,28 @@ O que foi feito pensando no R36S:
 - **Texturas sob demanda:** cada uma só é carregada quando aparece. Acima de 96 MB, as que não são usadas há mais tempo saem
   da memória.
 - **OpenGL ES 2.0**, que qualquer portátil desse tipo aceita.
-- **Letras prontas no tamanho exato**, nítidas em 640x480 e sem redução a cada quadro.
+- **Letras prontas no tamanho exato** da tela, sem redução a cada quadro.
+- **Tela maior sem custo no 3D:** o jogo é desenhado em 640x480 e ampliado no fim do quadro.
 - **Formatos simples:** os arquivos do jogo são convertidos antes, no PC, e o portátil só os lê.
 
 Se precisar de mais folga, desligue **Contorno dos personagens** no menu do Fn: ele desenha cada personagem duas vezes.
+
+### Telas maiores que 640x480
+
+Em aparelhos como os de 1024x768 ou 720x720, o menu do Fn ganha estas opções. Sem botão Fn, abra com **L3 + R3**.
+
+| Opção | O que faz |
+|---|---|
+| **Resolução: rápida** (padrão) | Desenha em 640x480 e amplia. O 3D custa o mesmo que no R36S |
+| **Resolução: nítida** | Desenha com todos os pontos da tela. Fica mais limpo, mas pode ficar lento |
+| **Preencher a tela** | Só em tela que não é 4:3: estica a imagem até as bordas, em vez de deixar faixas pretas |
+
+| Rápida, em 1024x768 | Nítida, em 1024x768 |
+|---|---|
+| ![Resolução rápida](docs/img/tela_rapida.jpg) | ![Resolução nítida](docs/img/tela_nitida.jpg) |
+
+Testado no PC em 1024x768, 1280x720, 720x720 e 480x320, e em 1024x768 também num emulador do processador do console. Falta
+testar em um aparelho com tela maior.
 
 ## Como o repositório está organizado
 
